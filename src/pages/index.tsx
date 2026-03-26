@@ -1,78 +1,181 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { GetStaticProps } from "next";
+import Link from "next/link";
+import { useTranslation } from "next-i18next/pages";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
 
 export default function Home() {
+  const { t } = useTranslation("common");
+
+  const toolCards = [
+    {
+      href: "/ai-speech",
+      badge: t("home.speechBadge"),
+      title: t("header.nav.speech"),
+      description: t("home.speechDescription"),
+      accent: "from-cyan-500/20 via-sky-300/10 to-white",
+      action: t("home.speechAction"),
+    },
+    {
+      href: "/ai-gen-promt",
+      badge: t("home.promptBadge"),
+      title: t("header.nav.prompt"),
+      description: t("home.promptDescription"),
+      accent: "from-blue-500/20 via-sky-300/10 to-white",
+      action: t("home.promptAction"),
+    },
+  ];
+
+  const steps = [
+    t("home.appFlowStep1"),
+    t("home.appFlowStep2"),
+    t("home.appFlowStep3"),
+  ];
+
+  const quickInfo = [
+    { value: "2", label: t("home.quickInfoTools") },
+    { value: "1", label: t("home.quickInfoHome") },
+    { value: "100%", label: t("home.quickInfoResponsive") },
+  ];
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="overflow-hidden">
+      <section className="relative">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.28),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.18),_transparent_34%)]" />
+        <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-6xl flex-col justify-center px-4 py-14 sm:px-6 sm:py-18">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="space-y-8">
+              <div className="inline-flex items-center gap-3 rounded-full border border-sky-200/80 bg-white/80 px-4 py-2 text-sm font-medium text-sky-700 shadow-sm backdrop-blur">
+                <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+                {t("home.badge")}
+              </div>
+
+              <div className="space-y-5">
+                <h1 className="max-w-4xl text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl lg:text-6xl">
+                  {t("home.title")}
+                </h1>
+                <p className="max-w-2xl text-base leading-8 text-zinc-600 sm:text-lg">
+                  {t("home.description")}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/ai-speech"
+                  className="inline-flex items-center justify-center rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-600"
+                >
+                  {t("home.ctaSpeech")}
+                </Link>
+                <Link
+                  href="/ai-gen-promt"
+                  className="inline-flex items-center justify-center rounded-full border border-sky-200 bg-white/85 px-6 py-3 text-sm font-semibold text-sky-700 transition-colors duration-200 hover:bg-sky-50"
+                >
+                  {t("home.ctaPrompt")}
+                </Link>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {quickInfo.map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-3xl border border-white/60 bg-white/75 px-5 py-4 shadow-sm backdrop-blur"
+                  >
+                    <p className="text-2xl font-semibold text-zinc-950">
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-sm text-zinc-500">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute -left-8 top-8 hidden h-28 w-28 rounded-full bg-sky-200/60 blur-3xl sm:block" />
+              <div className="absolute -right-6 bottom-6 hidden h-36 w-36 rounded-full bg-blue-200/60 blur-3xl sm:block" />
+              <div className="relative rounded-[2rem] border border-white/70 bg-white/80 p-5 shadow-[0_30px_90px_rgba(14,165,233,0.18)] backdrop-blur">
+                <div className="rounded-[1.6rem] bg-zinc-950 p-5 text-white sm:p-7">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <div>
+                      <p className="text-xs uppercase text-sky-300">
+                        {t("home.appFlowBadge")}
+                      </p>
+                      <h2 className="mt-2 text-2xl font-semibold uppercase">
+                        {t("home.appFlowTitle")}
+                      </h2>
+                    </div>
+                    <div className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-sky-100">
+                      {t("home.appFlowMode")}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-4">
+                    {steps.map((step, index) => (
+                      <div
+                        key={step}
+                        className="rounded-3xl border border-white/10 bg-white/5 p-4"
+                      >
+                        <p className="text-xs uppercase text-sky-300">
+                          Step 0{index + 1}
+                        </p>
+                        <p className="mt-3 text-sm leading-7 text-zinc-300">
+                          {step}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="rounded-[2rem] border border-sky-100 bg-white/80 p-5 shadow-[0_20px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-8">
+          <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase text-sky-500">
+                {t("home.sectionBadge")}
+              </p>
+              <h2 className="mt-3 max-w-2xl text-3xl font-semibold uppercase text-zinc-950 sm:text-4xl">
+                {t("home.sectionTitle")}
+              </h2>
+            </div>
+            {/* <p className="max-w-xl text-base leading-7 text-zinc-600">
+              {t("home.sectionDescription")}
+            </p> */}
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {toolCards.map((card) => (
+              <Link
+                key={card.title}
+                href={card.href}
+                className={`group relative overflow-hidden rounded-[2rem] border border-sky-100 bg-gradient-to-br ${card.accent} p-6 shadow-[0_18px_60px_rgba(14,165,233,0.10)] transition-transform duration-200 hover:-translate-y-1`}
+              >
+                <div className="absolute right-5 top-5 rounded-full border border-sky-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase text-sky-600">
+                  {card.badge}
+                </div>
+                <div className="flex min-h-[16rem] flex-col justify-between">
+                  <div>
+                    <h3 className="max-w-[13rem] text-3xl font-semibold uppercase text-zinc-950">
+                      {card.title}
+                    </h3>
+                    <p className="mt-5 max-w-md text-base leading-8 text-zinc-600">
+                      {card.description}
+                    </p>
+                  </div>
+                  <div className="mt-8 inline-flex items-center text-sm font-semibold text-sky-700 transition-transform duration-200 group-hover:translate-x-1">
+                    {card.action}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }
+
+export const getStaticProps: GetStaticProps = getStaticTranslationProps;
