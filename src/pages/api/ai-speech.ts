@@ -23,7 +23,9 @@ async function getUpstreamErrorMessage(response: Response) {
       error?: { message?: string };
     };
 
-    return data.error?.message ?? `Speech server responded with ${response.status}.`;
+    return (
+      data.error?.message ?? `Speech server responded with ${response.status}.`
+    );
   } catch {
     return `Speech server responded with ${response.status}.`;
   }
@@ -72,7 +74,7 @@ export const config = {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<ErrorResponse | UsageResponse | Buffer>
+  res: NextApiResponse<ErrorResponse | UsageResponse | Buffer>,
 ) {
   const ip = getPublicIp(req);
 
@@ -104,8 +106,9 @@ export default async function handler(
     return res.status(500).json({ error: "Missing GOOGLE_TTS_API_KEY." });
   }
 
-  const shouldEnforceUsage =
-    !(typeof customApiKey === "string" && customApiKey.trim());
+  const shouldEnforceUsage = !(
+    typeof customApiKey === "string" && customApiKey.trim()
+  );
   const usage = shouldEnforceUsage
     ? consumeUsage(ip, text.trim().length)
     : getUsage(ip);
@@ -136,7 +139,7 @@ export default async function handler(
             },
           },
         }),
-      }
+      },
     );
 
     if (!response.ok) {
@@ -158,15 +161,15 @@ export default async function handler(
     const pcm16 = new Int16Array(
       pcmBuffer.buffer,
       pcmBuffer.byteOffset,
-      Math.floor(pcmBuffer.byteLength / 2)
+      Math.floor(pcmBuffer.byteLength / 2),
     );
     const sampleRate = Number.parseInt(
       audioData.mimeType?.match(/rate=(\d+)/)?.[1] ?? "24000",
-      10
+      10,
     );
     const wavBuffer = pcmToWavBuffer(
       pcm16,
-      Number.isNaN(sampleRate) ? 24000 : sampleRate
+      Number.isNaN(sampleRate) ? 24000 : sampleRate,
     );
 
     res.setHeader("Content-Type", "audio/wav");
@@ -176,7 +179,6 @@ export default async function handler(
     res.setHeader("X-Daily-Used", String(usage.used));
     return res.status(200).send(wavBuffer);
   } catch (error) {
-    console.error(error);
     const message =
       error instanceof Error ? error.message : "Failed to generate speech.";
 

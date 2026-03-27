@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 
+import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
+
 export default function SiteFooter() {
   const { t } = useTranslation("common");
 
   const quickLinks = [
     { href: "/", label: t("footer.home") },
     { href: "/ai-speech", label: t("footer.speech") },
-    { href: "/ai-gen-promt", label: t("footer.prompt") },
+    { href: "/ai-gen-prompt", label: normalizePromptLabel(t("footer.prompt")) },
+    { href: "/remove-bg", label: t("footer.removeBg") },
   ];
 
   return (
@@ -51,7 +54,8 @@ export default function SiteFooter() {
               </p>
               <ul className="mt-4 space-y-3 text-sm text-zinc-600">
                 <li>AI Speech</li>
-                <li>AI Gen Promt</li>
+                <li>AI Gen Prompt</li>
+                <li>{t("footer.removeBg")}</li>
                 <li>{t("footer.home")}</li>
               </ul>
             </div>

@@ -12,6 +12,15 @@ type UsageRow = {
   used_chars: number;
 };
 
+export type AiSpeechUsage = {
+  date: string;
+  ip: string;
+  limit: number;
+  remaining: number;
+  used: number;
+  allowed?: boolean;
+};
+
 let database: Database.Database | null = null;
 
 function getUtcDateKey(date = new Date()) {
@@ -59,7 +68,7 @@ export function getPublicIp(req: NextApiRequest) {
   return req.socket.remoteAddress ?? "unknown";
 }
 
-export function getUsage(ip: string) {
+export function getUsage(ip: string): AiSpeechUsage {
   const db = getDatabase();
   const usageDate = getUtcDateKey();
   const row = db
@@ -79,7 +88,7 @@ export function getUsage(ip: string) {
   };
 }
 
-export function consumeUsage(ip: string, chars: number) {
+export function consumeUsage(ip: string, chars: number): AiSpeechUsage {
   const db = getDatabase();
   const usageDate = getUtcDateKey();
   const current = getUsage(ip);

@@ -2,7 +2,10 @@ import type { GetStaticProps } from "next";
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 
+import SiteSeo from "@/components/seo/site-seo";
+import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function Home() {
   const { t } = useTranslation("common");
@@ -17,12 +20,20 @@ export default function Home() {
       action: t("home.speechAction"),
     },
     {
-      href: "/ai-gen-promt",
+      href: "/ai-gen-prompt",
       badge: t("home.promptBadge"),
-      title: t("header.nav.prompt"),
+      title: normalizePromptLabel(t("header.nav.prompt")),
       description: t("home.promptDescription"),
       accent: "from-blue-500/20 via-sky-300/10 to-white",
-      action: t("home.promptAction"),
+      action: normalizePromptLabel(t("home.promptAction")),
+    },
+    {
+      href: "/remove-bg",
+      badge: t("home.removeBgBadge"),
+      title: t("header.nav.removeBg"),
+      description: t("home.removeBgDescription"),
+      accent: "from-amber-500/20 via-orange-300/10 to-white",
+      action: t("home.removeBgAction"),
     },
   ];
 
@@ -33,13 +44,35 @@ export default function Home() {
   ];
 
   const quickInfo = [
-    { value: "2", label: t("home.quickInfoTools") },
+    { value: "3", label: t("home.quickInfoTools") },
     { value: "1", label: t("home.quickInfoHome") },
     { value: "100%", label: t("home.quickInfoResponsive") },
   ];
 
   return (
     <div className="overflow-hidden">
+      <SiteSeo
+        title={t("home.title")}
+        description={t("home.description")}
+        keywords={[
+          "AI tool hub",
+          "AI speech",
+          "AI prompt generator",
+          "AI Gen Prompt",
+          "text to speech",
+          "prompt builder",
+          "công cụ AI",
+          "chuyển văn bản thành giọng nói",
+          "tạo prompt AI",
+        ]}
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: getAbsoluteUrl("/"),
+          description: t("home.description"),
+        }}
+      />
       <section className="relative">
         <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.28),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.18),_transparent_34%)]" />
         <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-6xl flex-col justify-center px-4 py-14 sm:px-6 sm:py-18">
@@ -57,6 +90,9 @@ export default function Home() {
                 <p className="max-w-2xl text-base leading-8 text-zinc-600 sm:text-lg">
                   {t("home.description")}
                 </p>
+                <div className="inline-flex max-w-2xl rounded-3xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm leading-7 text-amber-900 shadow-sm">
+                  <span className="font-semibold">{t("home.apiKeyNotice")}</span>
+                </div>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -67,10 +103,10 @@ export default function Home() {
                   {t("home.ctaSpeech")}
                 </Link>
                 <Link
-                  href="/ai-gen-promt"
+                  href="/ai-gen-prompt"
                   className="inline-flex items-center justify-center rounded-full border border-sky-200 bg-white/85 px-6 py-3 text-sm font-semibold text-sky-700 transition-colors duration-200 hover:bg-sky-50"
                 >
-                  {t("home.ctaPrompt")}
+                  {normalizePromptLabel(t("home.ctaPrompt"))}
                 </Link>
               </div>
 

@@ -1,13 +1,47 @@
-import { Html, Head, Main, NextScript } from "next/document";
+import Document, {
+  Head,
+  Html,
+  Main,
+  NextScript,
+  type DocumentContext,
+  type DocumentInitialProps,
+} from "next/document";
 
-export default function Document() {
-  return (
-    <Html lang="en">
-      <Head />
-      <body className="antialiased">
-        <Main />
-        <NextScript />
-      </body>
-    </Html>
-  );
+type DocumentProps = DocumentInitialProps & {
+  locale: string;
+};
+
+class CustomDocument extends Document<DocumentProps> {
+  static async getInitialProps(ctx: DocumentContext): Promise<DocumentProps> {
+    const initialProps = await Document.getInitialProps(ctx);
+
+    return {
+      ...initialProps,
+      locale: ctx.locale ?? "en",
+    };
+  }
+
+  render() {
+    const locale = this.props.locale ?? "en";
+
+    return (
+      <Html lang={locale}>
+        <Head>
+          <meta name="theme-color" content="#0ea5e9" />
+          <meta
+            name="google-site-verification"
+            content="SErbXlKnFHOxb659JXUzy3-vvwtMnxtYM0QJ5EKaSO4"
+          />
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+          <link rel="apple-touch-icon" href="/favicon.svg" />
+        </Head>
+        <body className="antialiased">
+          <Main />
+          <NextScript />
+        </body>
+      </Html>
+    );
+  }
 }
+
+export default CustomDocument;

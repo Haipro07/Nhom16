@@ -1,134 +1,81 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import {
+  consumePromptReviewUsage,
+  getPromptReviewPublicIp,
+  getPromptReviewUsage,
+} from "@/lib/server-side/ai-prompt-review-usage";
+
 type ErrorResponse = {
   error: string;
+  usage?: UsageResponse;
+};
+
+type UsageResponse = {
+  date: string;
+  limit: number;
+  remaining: number;
+  used: number;
 };
 
 type ReviewResponse = {
   review: string;
+  usage?: UsageResponse;
+};
+
+type GeminiCandidate = {
+  content?: {
+    parts?: Array<{ text?: string }>;
+  };
+  finishReason?: string;
 };
 
 function normalizeLocale(locale: string) {
-  if (locale.startsWith("vi")) {
-    return "vi";
-  }
-
-  return "en";
+  return locale.startsWith("vi") ? "vi" : "en";
 }
 
 function buildReviewPrompt(prompt: string, locale: string) {
-  const normalizedLocale = normalizeLocale(locale);
-  const isVietnamese = normalizedLocale === "vi";
+  const isVietnamese = normalizeLocale(locale) === "vi";
 
   return isVietnamese
     ? [
-        "Bạn là một chuyên gia review prompt.",
-        "Hãy đánh giá prompt dưới đây theo 4 tiêu chí: rõ ràng, cụ thể, đủ ngữ cảnh, và dễ dùng.",
-        "Trả lời bằng tiếng Việt, ngắn gọn, thực tế, và có thể hành động ngay.",
-        "Nếu prompt chưa tốt, bắt buộc thêm phần 'Gợi ý cải thiện' với 3-5 gợi ý cụ thể, dễ làm ngay, ưu tiên viết lại câu chữ hoặc bổ sung ngữ cảnh còn thiếu.",
-        "Cấu trúc trả lời:",
-        "1. Nhận xét tổng quan 1-2 câu",
-        "2. 3 điểm mạnh",
-        "3. 3 điểm cần cải thiện",
-        "4. Gợi ý cải thiện cụ thể nếu prompt chưa tốt",
-        "5. Phiên bản prompt đã cải tiến",
-        "Prompt cần review:",
+        "Bạn là một chuyên gia đánh giá prompt.",
+        "Chỉ trả lời prompt có tốt hay không. Không đưa ra gợi ý cải thiện hay viết lại prompt.",
+        "Trả lời ngắn gọn bằng tiếng Việt theo cấu trúc:",
+        "- Đánh giá tổng quan: Tốt / Chưa tốt",
+        "- Lý do: tối đa 2 câu",
+        "Prompt cần đánh giá:",
         prompt,
       ].join("\n")
     : [
-        "You are an expert prompt reviewer.",
-        "Evaluate the prompt below for clarity, specificity, context, and usability.",
-        "Reply in English, keep it concise, practical, and immediately actionable.",
-        "If the prompt is weak, include a 'Suggested improvements' section with 3-5 concrete fixes that are easy to apply right away, especially rewrites or missing context additions.",
-        "Use this structure:",
-        "1. Overall assessment in 1-2 sentences",
-        "2. 3 strengths",
-        "3. 3 improvements",
-        "4. Suggested improvements if the prompt is weak",
-        "5. An improved version of the prompt",
-        "Prompt to review:",
+        "You are an expert prompt evaluator.",
+        "Only judge whether the prompt is good or not good. Do not suggest improvements or rewrite the prompt.",
+        "Reply in English using this exact structure:",
+        "- Overall verdict: Good / Not good",
+        "- Reason: at most 2 short sentences",
+        "Prompt to evaluate:",
         prompt,
       ].join("\n");
 }
 
-function buildContinuationPrompt(reviewText: string, locale: string) {
-  const normalizedLocale = normalizeLocale(locale);
-  const isVietnamese = normalizedLocale === "vi";
+function buildContinuationPrompt(previousText: string, locale: string) {
+  const isVietnamese = normalizeLocale(locale) === "vi";
 
   return isVietnamese
     ? [
-        "Bạn vừa review prompt nhưng bị cắt giữa chừng.",
-        "Hãy tiếp tục đúng từ chỗ còn dang dở, không lặp lại nội dung đã có, giữ nguyên tiếng Việt, và chỉ trả về phần tiếp nối tự nhiên.",
-        "Đừng mở đầu lại từ đầu.",
-        "Phần review đang có:",
-        reviewText,
+        "Bạn đã trả lời đánh giá prompt nhưng bị cắt giữa chừng.",
+        "Hãy tiếp tục đúng từ chỗ còn dang dở, không lặp lại phần đã có.",
+        "Chỉ trả về phần nối tiếp tự nhiên và ngắn gọn.",
+        "Nội dung hiện có:",
+        previousText,
       ].join("\n")
     : [
-        "You were reviewing a prompt, but the response was cut off.",
-        "Continue exactly from where it stopped, do not repeat anything already written, keep the same English tone, and return only the natural continuation.",
-        "Do not restart from the beginning.",
-        "Current review:",
-        reviewText,
+        "Your prompt evaluation was cut off.",
+        "Continue exactly from where it stopped, without repeating anything already written.",
+        "Return only the natural continuation, keep it short.",
+        "Current text:",
+        previousText,
       ].join("\n");
-}
-
-async function requestReviewChunk(
-  apiKey: string,
-  prompt: string,
-  locale: string
-) {
-  const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 1400,
-        },
-      }),
-    }
-  );
-
-  if (!response.ok) {
-    const errorMessage = await getUpstreamErrorMessage(response);
-
-    throw new Error(errorMessage);
-  }
-
-  const result = (await response.json()) as {
-    candidates?: Array<{
-      content?: {
-        parts?: Array<{ text?: string }>;
-      };
-      finishReason?: string;
-    }>;
-  };
-
-  const candidate = result.candidates?.[0];
-  const text = candidate?.content?.parts
-    ?.map((part) => part.text ?? "")
-    .join("")
-    .trim();
-
-  return {
-    finishReason: candidate?.finishReason ?? "",
-    text,
-    locale,
-  };
 }
 
 async function getUpstreamErrorMessage(response: Response) {
@@ -146,6 +93,50 @@ async function getUpstreamErrorMessage(response: Response) {
   }
 }
 
+async function requestReviewChunk(apiKey: string, prompt: string) {
+  const response = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [{ text: prompt }],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 512,
+        },
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const errorMessage = await getUpstreamErrorMessage(response);
+    throw new Error(errorMessage);
+  }
+
+  const result = (await response.json()) as {
+    candidates?: GeminiCandidate[];
+  };
+
+  const candidate = result.candidates?.[0];
+  const text = candidate?.content?.parts
+    ?.map((part) => part.text ?? "")
+    .join("")
+    .trim();
+
+  return {
+    finishReason: candidate?.finishReason ?? "",
+    text,
+  };
+}
+
 export const config = {
   api: {
     bodyParser: {
@@ -157,24 +148,31 @@ export const config = {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<ErrorResponse | ReviewResponse>
+  res: NextApiResponse<ErrorResponse | ReviewResponse | UsageResponse>,
 ) {
+  const ip = getPromptReviewPublicIp(req);
+
+  if (req.method === "GET") {
+    return res.status(200).json(getPromptReviewUsage(ip));
+  }
+
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const { prompt, locale } = req.body ?? {};
+  const { prompt, locale, apiKey: providedApiKey } = req.body ?? {};
 
   if (typeof prompt !== "string" || !prompt.trim()) {
     return res.status(400).json({ error: "Invalid prompt payload." });
   }
 
-  const apiKey =
-    process.env.GOOGLE_PROMPT_REVIEW_API_KEY ??
-    process.env.GOOGLE_GEMINI_API_KEY ??
-    process.env.GOOGLE_TTS_API_KEY ??
-    process.env.NEXT_PUBLIC_GOOGLE_TTS_API_KEY;
+  const bodyApiKey =
+    typeof providedApiKey === "string" && providedApiKey.trim()
+      ? providedApiKey.trim()
+      : "";
+  const envApiKey = process.env.GOOGLE_PROMPT_REVIEW_API_KEY ?? "";
+  const apiKey = bodyApiKey || envApiKey;
 
   if (!apiKey) {
     return res.status(500).json({ error: "Missing Gemini API key." });
@@ -182,11 +180,24 @@ export default async function handler(
 
   try {
     const normalizedLocale = normalizeLocale(String(locale ?? ""));
+    const shouldEnforceUsage = !bodyApiKey;
+    const usage = shouldEnforceUsage
+      ? consumePromptReviewUsage(ip)
+      : getPromptReviewUsage(ip);
+
+    if (shouldEnforceUsage && !usage.allowed) {
+      return res.status(429).json({
+        error:
+          "You have used all 5 system-key checks. Add a personal API key to continue.",
+        usage,
+      });
+    }
+
     const initialChunk = await requestReviewChunk(
       apiKey,
       buildReviewPrompt(prompt.trim(), normalizedLocale),
-      normalizedLocale
     );
+
     let reviewText = initialChunk.text ?? "";
 
     if (!reviewText) {
@@ -194,22 +205,20 @@ export default async function handler(
     }
 
     if (initialChunk.finishReason === "MAX_TOKENS") {
-      try {
-        const continuationChunk = await requestReviewChunk(
-          apiKey,
-          buildContinuationPrompt(reviewText, normalizedLocale),
-          normalizedLocale
-        );
+      const continuationChunk = await requestReviewChunk(
+        apiKey,
+        buildContinuationPrompt(reviewText, normalizedLocale),
+      );
 
-        if (continuationChunk.text) {
-          reviewText = `${reviewText}\n${continuationChunk.text}`;
-        }
-      } catch (error) {
-        console.error(error);
+      if (continuationChunk.text) {
+        reviewText = `${reviewText}\n${continuationChunk.text}`.trim();
       }
     }
 
-    return res.status(200).json({ review: reviewText });
+    return res.status(200).json({
+      review: reviewText,
+      usage,
+    });
   } catch (error) {
     console.error(error);
     const message =

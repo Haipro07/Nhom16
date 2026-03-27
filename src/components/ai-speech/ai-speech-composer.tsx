@@ -12,17 +12,9 @@ import { isStyleOptionId } from "@/hooks/use-ai-speech";
 type AiSpeechComposerProps = {
   audioPlayerRef: RefObject<HTMLAudioElement | null>;
   audioUrl: string | null;
-  apiKeyCancelLabel: string;
-  apiKeyClearLabel: string;
-  apiKeyInput: string;
-  apiKeyInputLabel: string;
-  apiKeyInputPlaceholder: string;
   apiKeyLabel: string;
-  apiKeyGuideDescription: string;
-  apiKeyGuideTitle: string;
-  apiKeyModalDescription: string;
-  apiKeyModalTitle: string;
-  apiKeySaveLabel: string;
+  apiKeyUsageHint: string;
+  apiKeyUsageStoredHint: string;
   apiKeyStoredLabel: string;
   apiKeySystemLabel: string;
   browserAudioUnavailableDescription: string;
@@ -36,10 +28,6 @@ type AiSpeechComposerProps = {
   dailyCharsNote: string;
   dailyCharsUnit: string;
   dailyCharsRemaining: number;
-  handleApiKeyClear: () => void;
-  handleApiKeyModalClose: () => void;
-  handleApiKeyModalOpen: () => void;
-  handleApiKeySave: () => void;
   handleAudioReady: () => void;
   handleAudioEnded: () => void;
   handleAudioPause: () => void;
@@ -69,27 +57,17 @@ type AiSpeechComposerProps = {
   voiceOptions: VoiceOption[];
   generateLabel: string;
   isDailyLimitReached: boolean;
-  isApiKeyModalOpen: boolean;
   isApiKeyReady: boolean;
   hasCustomApiKey: boolean;
   canUseSystemQuota: boolean;
-  setApiKeyInput: (value: string) => void;
 };
 
 export function AiSpeechComposerCard({
   audioPlayerRef,
   audioUrl,
-  apiKeyCancelLabel,
-  apiKeyClearLabel,
-  apiKeyInput,
-  apiKeyInputLabel,
-  apiKeyInputPlaceholder,
   apiKeyLabel,
-  apiKeyGuideDescription,
-  apiKeyGuideTitle,
-  apiKeyModalDescription,
-  apiKeyModalTitle,
-  apiKeySaveLabel,
+  apiKeyUsageHint,
+  apiKeyUsageStoredHint,
   apiKeyStoredLabel,
   apiKeySystemLabel,
   browserAudioUnavailableDescription,
@@ -103,10 +81,6 @@ export function AiSpeechComposerCard({
   dailyCharsNote,
   dailyCharsUnit,
   dailyCharsRemaining,
-  handleApiKeyClear,
-  handleApiKeyModalClose,
-  handleApiKeyModalOpen,
-  handleApiKeySave,
   handleAudioReady,
   handleAudioEnded,
   handleAudioPause,
@@ -136,11 +110,9 @@ export function AiSpeechComposerCard({
   voiceOptions,
   generateLabel,
   isDailyLimitReached,
-  isApiKeyModalOpen,
   isApiKeyReady,
   hasCustomApiKey,
   canUseSystemQuota,
-  setApiKeyInput,
 }: AiSpeechComposerProps) {
   return (
     <div className="rounded-[2rem] border border-sky-100 bg-white p-5 shadow-[0_24px_80px_rgba(14,165,233,0.12)] backdrop-blur sm:p-7">
@@ -156,21 +128,20 @@ export function AiSpeechComposerCard({
         </div>
 
         <div className="mt-6 space-y-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleApiKeyModalOpen}
-              className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
-            >
+          <div className="rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-3">
+            <p className="text-xs uppercase tracking-wide text-sky-600">
               {apiKeyLabel}
-            </button>
-            <div className="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
+            </p>
+            <p className="mt-1 text-sm text-zinc-700">
               {isApiKeyReady
                 ? hasCustomApiKey
                   ? apiKeyStoredLabel
                   : apiKeySystemLabel
                 : apiKeySystemLabel}
-            </div>
+            </p>
+            <p className="mt-1 text-xs leading-6 text-zinc-600">
+              {hasCustomApiKey ? apiKeyUsageStoredHint : apiKeyUsageHint}
+            </p>
           </div>
 
           <div>
@@ -211,15 +182,6 @@ export function AiSpeechComposerCard({
                   </p>
                 </>
               )}
-            </div>
-
-            <div className="mt-3 rounded-2xl border border-dashed border-sky-200 bg-sky-50/40 px-4 py-4">
-              <p className="text-xs uppercase tracking-wide text-sky-600">
-                {apiKeyGuideTitle}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-zinc-700">
-                {apiKeyGuideDescription}
-              </p>
             </div>
           </div>
 
@@ -360,74 +322,6 @@ export function AiSpeechComposerCard({
           ) : null}
         </div>
       </div>
-
-      {isApiKeyModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 px-4">
-          <div className="w-full max-w-lg rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-sky-500">
-                  {apiKeyLabel}
-                </p>
-                <h3 className="mt-2 text-2xl font-semibold text-zinc-950">
-                  {apiKeyModalTitle}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-zinc-600">
-                  {apiKeyModalDescription}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleApiKeyModalClose}
-                className="rounded-full border border-sky-100 px-3 py-1 text-sm text-zinc-700 hover:bg-sky-50"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="mt-5">
-              <label
-                htmlFor="api-key-input"
-                className="mb-2 block text-sm font-medium text-zinc-700"
-              >
-                {apiKeyInputLabel}
-              </label>
-              <input
-                id="api-key-input"
-                type="password"
-                value={apiKeyInput}
-                onChange={(event) => setApiKeyInput(event.target.value)}
-                placeholder={apiKeyInputPlaceholder}
-                className="w-full rounded-2xl border border-sky-100 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-sky-400 focus:bg-white"
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleApiKeyClear}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
-              >
-                {apiKeyClearLabel}
-              </button>
-              <button
-                type="button"
-                onClick={handleApiKeyModalClose}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
-              >
-                {apiKeyCancelLabel}
-              </button>
-              <button
-                type="button"
-                onClick={handleApiKeySave}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600"
-              >
-                {apiKeySaveLabel}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

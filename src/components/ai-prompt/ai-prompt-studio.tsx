@@ -4,7 +4,7 @@ import { useAiPrompt } from "@/hooks/use-ai-prompt";
 
 export function AiPromptStudio() {
   const prompt = useAiPrompt();
-  const formSectionRef = useRef<HTMLElement | null>(null);
+  const formSectionRef = useRef<HTMLDivElement | null>(null);
   const outputSectionRef = useRef<HTMLDivElement | null>(null);
 
   const handleStart = () => {
@@ -125,11 +125,35 @@ export function AiPromptStudio() {
                 <p className="mt-1 text-sm leading-6 text-zinc-300">
                   {prompt.reviewDescription}
                 </p>
+                <p
+                  className={`mt-2 text-xs leading-5 ${
+                    prompt.isSystemReviewLimitReached
+                      ? "text-amber-200"
+                      : "text-sky-200"
+                  }`}
+                >
+                  {prompt.reviewApiKeyStatus}
+                </p>
+                {prompt.reviewApiKeyRemaining ? (
+                  <p
+                    className={`mt-1 text-xs leading-5 ${
+                      prompt.isSystemReviewLimitReached
+                        ? "text-rose-200"
+                        : "text-sky-100"
+                    }`}
+                  >
+                    {prompt.reviewApiKeyRemaining}
+                  </p>
+                ) : null}
               </div>
               <button
                 type="button"
                 onClick={prompt.handleReviewByAi}
-                disabled={!prompt.hasGeneratedPrompt || prompt.isReviewing}
+                disabled={
+                  !prompt.hasGeneratedPrompt ||
+                  prompt.isReviewing ||
+                  prompt.isSystemReviewLimitReached
+                }
                 className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-zinc-950 transition-all hover:-translate-y-0.5 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {prompt.isReviewing ? (

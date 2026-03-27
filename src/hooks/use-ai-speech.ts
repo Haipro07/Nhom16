@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "next-i18next/pages";
+import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
 
 export type SpeechStatus = "idle" | "loading" | "ready" | "playing" | "error";
 export type SpeechSource = "ai" | "browser" | null;
@@ -168,11 +169,18 @@ function pickBrowserVoice(
 
 export function useAiSpeech() {
   const { t, i18n } = useTranslation("common");
+  const {
+    apiKey: globalApiKey,
+    hasCustomApiKey: globalHasCustomApiKey,
+    isApiKeyReady: globalIsApiKeyReady,
+  } = useSiteApiKey();
   const [text, setText] = useState("");
   const [selectedStyle, setSelectedStyle] = useState<StyleOptionId>(
     STYLE_OPTIONS[0].id
   );
-  const [selectedVoice, setSelectedVoice] = useState(VOICE_OPTIONS[0].value);
+  const [selectedVoice, setSelectedVoice] = useState<string>(
+    VOICE_OPTIONS[0].value
+  );
   const [status, setStatus] = useState<SpeechStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [noticeMessage, setNoticeMessage] = useState("");
@@ -188,7 +196,6 @@ export function useAiSpeech() {
   const [storedApiKey, setStoredApiKey] = useState("");
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
-  const [isApiKeyReady, setIsApiKeyReady] = useState(false);
   const latestAudioUrlRef = useRef<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -241,7 +248,7 @@ export function useAiSpeech() {
       ? t("aiSpeech.fallbackVoiceHint")
       : selectedVoiceOption.hint;
 
-  const hasCustomApiKey = storedApiKey.trim().length > 0;
+  const hasCustomApiKey = globalHasCustomApiKey;
   const canUseSystemQuota = !hasCustomApiKey;
   const isDailyLimitReached = canUseSystemQuota
     ? text.trim().length > dailyCharsRemaining
@@ -332,17 +339,6 @@ export function useAiSpeech() {
 
     return () => window.clearTimeout(timeoutId);
   }, [refreshQuota]);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      const savedKey = window.localStorage.getItem(API_KEY_STORAGE_KEY) ?? "";
-      setStoredApiKey(savedKey);
-      setApiKeyInput(savedKey);
-      setIsApiKeyReady(true);
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
-  }, []);
 
   useEffect(() => {
     if (cooldownSeconds <= 0) {
@@ -503,7 +499,7 @@ export function useAiSpeech() {
         trimmedText,
         selectedVoice,
         currentStyle,
-        hasCustomApiKey ? storedApiKey : null
+        hasCustomApiKey ? globalApiKey : null
       );
       const nextAudioUrl = URL.createObjectURL(audioBlob);
 
@@ -653,10 +649,12 @@ export function useAiSpeech() {
     handleStop,
     loadingLabel: t("aiSpeech.preparing"),
     isApiKeyModalOpen,
-    isApiKeyReady,
+    isApiKeyReady: globalIsApiKeyReady,
     apiKeyLabel: t("aiSpeech.apiKeyLabel"),
     apiKeyGuideTitle: t("aiSpeech.apiKeyGuideTitle"),
     apiKeyGuideDescription: t("aiSpeech.apiKeyGuideDescription"),
+    apiKeyUsageHint: t("aiSpeech.apiKeyUsageHint"),
+    apiKeyUsageStoredHint: t("aiSpeech.apiKeyUsageStoredHint"),
     apiKeyModalTitle: t("aiSpeech.apiKeyModalTitle"),
     apiKeyModalDescription: t("aiSpeech.apiKeyModalDescription"),
     apiKeyInputLabel: t("aiSpeech.apiKeyInputLabel"),

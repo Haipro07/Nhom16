@@ -4,14 +4,40 @@ import { AiSpeechComposerCard } from "@/components/ai-speech/ai-speech-composer"
 import { AiSpeechOverview } from "@/components/ai-speech/ai-speech-overview";
 import { AiSpeechOutput } from "@/components/ai-speech/ai-speech-output";
 import { AiSpeechQuickFill } from "@/components/ai-speech/ai-speech-quick-fill";
+import SiteSeo from "@/components/seo/site-seo";
 import { useAiSpeech } from "@/hooks/use-ai-speech";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function AiSpeechPage() {
   const speech = useAiSpeech();
 
   return (
     <div className="relative overflow-hidden">
+      <SiteSeo
+        title={speech.t("aiSpeech.title")}
+        description={speech.t("aiSpeech.description")}
+        keywords={[
+          "AI speech",
+          "text to speech",
+          "AI voice generator",
+          "speech generator",
+          "Gemini TTS",
+          "convert text to speech",
+          "chuyển văn bản thành giọng nói",
+          "tạo giọng nói AI",
+          "AI Speech tool",
+        ]}
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: SITE_NAME,
+          description: speech.t("aiSpeech.description"),
+          url: getAbsoluteUrl("/ai-speech"),
+          applicationCategory: "MultimediaApplication",
+          operatingSystem: "Web",
+        }}
+      />
       <div className="absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.2),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.24),_transparent_34%)]" />
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pb-12 sm:pt-16">
@@ -19,17 +45,9 @@ export default function AiSpeechPage() {
           <AiSpeechComposerCard
             audioPlayerRef={speech.audioPlayerRef}
             audioUrl={speech.audioUrl}
-            apiKeyCancelLabel={speech.apiKeyCancelLabel}
-            apiKeyClearLabel={speech.apiKeyClearLabel}
-            apiKeyInput={speech.apiKeyInput}
-            apiKeyInputLabel={speech.apiKeyInputLabel}
-            apiKeyInputPlaceholder={speech.apiKeyInputPlaceholder}
             apiKeyLabel={speech.apiKeyLabel}
-            apiKeyGuideDescription={speech.apiKeyGuideDescription}
-            apiKeyGuideTitle={speech.apiKeyGuideTitle}
-            apiKeyModalDescription={speech.apiKeyModalDescription}
-            apiKeyModalTitle={speech.apiKeyModalTitle}
-            apiKeySaveLabel={speech.apiKeySaveLabel}
+            apiKeyUsageHint={speech.apiKeyUsageHint}
+            apiKeyUsageStoredHint={speech.apiKeyUsageStoredHint}
             apiKeyStoredLabel={speech.apiKeyStoredLabel}
             apiKeySystemLabel={speech.apiKeySystemLabel}
             browserAudioUnavailableDescription={
@@ -45,10 +63,6 @@ export default function AiSpeechPage() {
             dailyCharsNote={speech.dailyCharsNote}
             dailyCharsUnit={speech.dailyCharsUnit}
             dailyCharsRemaining={speech.dailyCharsRemaining}
-            handleApiKeyClear={speech.handleApiKeyClear}
-            handleApiKeyModalClose={speech.handleApiKeyModalClose}
-            handleApiKeyModalOpen={speech.handleApiKeyModalOpen}
-            handleApiKeySave={speech.handleApiKeySave}
             generateLabel={speech.generateLabel}
             handleAudioEnded={speech.handleAudioEnded}
             handleAudioPause={speech.handleAudioPause}
@@ -78,11 +92,9 @@ export default function AiSpeechPage() {
             voiceLabel={speech.panel.voiceLabel}
             voiceOptions={speech.voiceOptions}
             isDailyLimitReached={speech.isDailyLimitReached}
-            isApiKeyModalOpen={speech.isApiKeyModalOpen}
             isApiKeyReady={speech.isApiKeyReady}
             hasCustomApiKey={speech.hasCustomApiKey}
             canUseSystemQuota={speech.canUseSystemQuota}
-            setApiKeyInput={speech.setApiKeyInput}
           />
 
           <AiSpeechOverview

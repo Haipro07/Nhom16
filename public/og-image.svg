@@ -1,0 +1,19 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" rx="48" fill="url(#paint0_linear_1_2)"/>
+  <circle cx="980" cy="120" r="180" fill="#38BDF8" fill-opacity="0.16"/>
+  <circle cx="200" cy="520" r="220" fill="#0EA5E9" fill-opacity="0.14"/>
+  <rect x="72" y="72" width="1056" height="486" rx="36" stroke="white" stroke-opacity="0.14"/>
+  <text x="100" y="165" fill="#7DD3FC" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="4">AI AGENT</text>
+  <text x="100" y="275" fill="white" font-family="Arial, sans-serif" font-size="76" font-weight="700">AI Speech</text>
+  <text x="100" y="360" fill="white" font-family="Arial, sans-serif" font-size="76" font-weight="700">Prompt Builder</text>
+  <text x="100" y="438" fill="#E2E8F0" font-family="Arial, sans-serif" font-size="30">Text-to-speech and AI prompt generation in one bilingual workspace.</text>
+  <rect x="100" y="486" width="210" height="56" rx="28" fill="#0EA5E9"/>
+  <text x="142" y="523" fill="white" font-family="Arial, sans-serif" font-size="22" font-weight="700">SEO-ready</text>
+  <defs>
+    <linearGradient id="paint0_linear_1_2" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#020617"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+</svg>
+

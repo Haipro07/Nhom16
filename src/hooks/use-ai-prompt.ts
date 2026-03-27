@@ -1,5 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "next-i18next/pages";
+import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
+
+const SYSTEM_REVIEW_LIMIT = 5;
 
 type PromptPresetId =
   | "marketing"
@@ -87,6 +90,7 @@ function buildPrompt(
 
 export function useAiPrompt() {
   const { t, i18n } = useTranslation("common");
+  const { apiKey, hasCustomApiKey } = useSiteApiKey();
   const [role, setRole] = useState("");
   const [task, setTask] = useState("");
   const [audience, setAudience] = useState("");
@@ -100,6 +104,53 @@ export function useAiPrompt() {
   const [reviewText, setReviewText] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [isReviewing, setIsReviewing] = useState(false);
+  const [systemReviewCount, setSystemReviewCount] = useState(0);
+  const [isSystemReviewCountReady, setIsSystemReviewCountReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadSystemReviewUsage = async () => {
+      if (hasCustomApiKey) {
+        if (!cancelled) {
+          setSystemReviewCount(0);
+          setIsSystemReviewCountReady(true);
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/ai-prompt-review");
+
+        if (!response.ok) {
+          throw new Error("Failed to load prompt review usage.");
+        }
+
+        const payload = (await response.json()) as {
+          remaining?: number;
+          used?: number;
+        };
+
+        if (!cancelled) {
+          const used = typeof payload.used === "number" ? payload.used : 0;
+          setSystemReviewCount(used);
+          setIsSystemReviewCountReady(true);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setSystemReviewCount(0);
+          setIsSystemReviewCountReady(true);
+        }
+        console.error(error);
+      }
+    };
+
+    void loadSystemReviewUsage();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasCustomApiKey]);
 
   const languageLabel =
     i18n.language === "vi"
@@ -254,6 +305,12 @@ export function useAiPrompt() {
       return;
     }
 
+    if (isSystemReviewLimitReached) {
+      setReviewError(t("aiPrompt.reviewSystemQuotaReached"));
+      setNoticeMessage("");
+      return;
+    }
+
     setIsReviewing(true);
     setReviewText("");
     setReviewError("");
@@ -268,6 +325,7 @@ export function useAiPrompt() {
         body: JSON.stringify({
           prompt,
           locale: i18n.language,
+          apiKey,
         }),
       });
 
@@ -275,17 +333,35 @@ export function useAiPrompt() {
         let message = t("aiPrompt.reviewFailedError");
 
         try {
-          const payload = (await response.json()) as { error?: string };
+          const payload = (await response.json()) as {
+            error?: string;
+            usage?: { used?: number };
+          };
           message = payload.error ?? message;
+
+          if (!hasCustomApiKey && typeof payload.usage?.used === "number") {
+            setSystemReviewCount(payload.usage.used);
+          }
         } catch {}
 
         throw new Error(message);
       }
 
-      const payload = (await response.json()) as { review?: string };
+      const payload = (await response.json()) as {
+        review?: string;
+        usage?: { used?: number };
+      };
 
       setReviewText(payload.review ?? "");
       setNoticeMessage(t("aiPrompt.reviewSuccessNotice"));
+
+      if (!hasCustomApiKey) {
+        const nextUsed =
+          typeof payload.usage?.used === "number"
+            ? payload.usage.used
+            : systemReviewCount + 1;
+        setSystemReviewCount(nextUsed);
+      }
     } catch (error) {
       const message =
         error instanceof Error ? error.message : t("aiPrompt.reviewFailedError");
@@ -352,6 +428,46 @@ export function useAiPrompt() {
   const outputPlaceholder = t("aiPrompt.outputPlaceholder");
   const currentOutput = generatedPrompt || outputPlaceholder;
   const hasGeneratedPrompt = generatedPrompt.trim().length > 0;
+  const systemReviewRemaining = Math.max(
+    SYSTEM_REVIEW_LIMIT - systemReviewCount,
+    0
+  );
+  const isSystemReviewLimitReached =
+    isSystemReviewCountReady && !hasCustomApiKey && systemReviewRemaining === 0;
+  const reviewApiKeyStatus = hasCustomApiKey
+    ? t("aiPrompt.reviewApiKeyUsedHint")
+    : t("aiPrompt.reviewSystemQuotaNotice");
+  const reviewApiKeyRemaining = hasCustomApiKey
+    ? ""
+    : isSystemReviewLimitReached
+      ? t("aiPrompt.reviewSystemQuotaReached")
+      : t("aiPrompt.reviewSystemQuotaRemaining", {
+          count: systemReviewRemaining,
+        });
+  const reviewCopy =
+    i18n.language === "vi"
+      ? {
+          reviewBadge: "Đánh giá AI",
+          reviewButtonLabel: "Kiểm tra bằng AI",
+          reviewDescription: "Để AI đánh giá prompt có tốt hay không.",
+          reviewFailedError: "Hiện chưa thể kiểm tra prompt. Vui lòng thử lại.",
+          reviewPlaceholder: "Kết quả đánh giá từ AI sẽ hiện ở đây.",
+          reviewSuccessNotice: "Đã kiểm tra bằng AI xong.",
+          reviewTitle: "Kiểm tra chất lượng prompt",
+          reviewEmptyError: "Hãy tạo prompt trước khi yêu cầu AI kiểm tra.",
+          reviewingButtonLabel: "Đang kiểm tra...",
+        }
+      : {
+          reviewBadge: "AI Check",
+          reviewButtonLabel: "Check with AI",
+          reviewDescription: "Let AI judge whether the prompt is good or not good.",
+          reviewFailedError: "Could not check the prompt right now. Please try again.",
+          reviewPlaceholder: "AI verdict will appear here after checking.",
+          reviewSuccessNotice: "AI check completed.",
+          reviewTitle: "Check prompt quality",
+          reviewEmptyError: "Generate a prompt before asking for an AI check.",
+          reviewingButtonLabel: "Checking...",
+        };
 
   return {
     audience,
@@ -420,15 +536,19 @@ export function useAiPrompt() {
     emptyErrorLabel: t("aiPrompt.emptyError"),
     copyError: t("aiPrompt.copyError"),
     copyEmptyError: t("aiPrompt.copyEmptyError"),
-    reviewBadge: t("aiPrompt.reviewBadge"),
-    reviewButtonLabel: t("aiPrompt.reviewButtonLabel"),
-    reviewDescription: t("aiPrompt.reviewDescription"),
-    reviewFailedError: t("aiPrompt.reviewFailedError"),
-    reviewPlaceholder: t("aiPrompt.reviewPlaceholder"),
-    reviewSuccessNotice: t("aiPrompt.reviewSuccessNotice"),
-    reviewTitle: t("aiPrompt.reviewTitle"),
-    reviewEmptyError: t("aiPrompt.reviewEmptyError"),
-    reviewingButtonLabel: t("aiPrompt.reviewingButtonLabel"),
+    reviewBadge: reviewCopy.reviewBadge,
+    reviewButtonLabel: reviewCopy.reviewButtonLabel,
+    reviewDescription: reviewCopy.reviewDescription,
+    reviewApiKeyStatus,
+    reviewApiKeyRemaining,
+    reviewFailedError: reviewCopy.reviewFailedError,
+    reviewPlaceholder: reviewCopy.reviewPlaceholder,
+    reviewSuccessNotice: reviewCopy.reviewSuccessNotice,
+    reviewTitle: reviewCopy.reviewTitle,
+    reviewEmptyError: reviewCopy.reviewEmptyError,
+    reviewingButtonLabel: reviewCopy.reviewingButtonLabel,
+    isSystemReviewLimitReached,
+    systemReviewRemaining,
     outputPlaceholder,
     startLabel: t("aiPrompt.startLabel"),
   };

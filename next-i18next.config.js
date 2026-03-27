@@ -1,6 +1,7 @@
-const path = require("path");
+/* eslint-disable @typescript-eslint/no-require-imports */
+const path = require("node:path");
 
-module.exports = {
+const nextI18NextConfig = {
   i18n: {
     defaultLocale: "en",
     locales: ["en", "vi"],
@@ -11,3 +12,5 @@ module.exports = {
       ? path.resolve(process.cwd(), "public", "locales")
       : "/locales",
 };
+
+module.exports = nextI18NextConfig;

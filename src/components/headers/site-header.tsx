@@ -1,14 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 
+import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
+import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
+
 export default function SiteHeader() {
   const router = useRouter();
   const { t } = useTranslation("common");
+  const {
+    apiKeyInput,
+    hasCustomApiKey,
+    isApiKeyModalOpen,
+    isApiKeyReady,
+    handleApiKeyClear,
+    handleApiKeyModalClose,
+    handleApiKeyModalOpen,
+    handleApiKeySave,
+    setApiKeyInput,
+  } = useSiteApiKey();
   const [activeHref, setActiveHref] = useState("/");
   const [languageOpen, setLanguageOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isApiKeyGuideModalOpen, setIsApiKeyGuideModalOpen] = useState(false);
   const languageRef = useRef<HTMLLIElement | null>(null);
   const localeSyncedRef = useRef(false);
 
@@ -16,7 +32,8 @@ export default function SiteHeader() {
     () => [
       { href: "/", label: t("header.nav.home") },
       { href: "/ai-speech", label: t("header.nav.speech") },
-      { href: "/ai-gen-promt", label: t("header.nav.prompt") },
+      { href: "/ai-gen-prompt", label: normalizePromptLabel(t("header.nav.prompt")) },
+      { href: "/remove-bg", label: t("header.nav.removeBg") },
     ],
     [t]
   );
@@ -70,6 +87,7 @@ export default function SiteHeader() {
       if (event.key === "Escape") {
         setLanguageOpen(false);
         setMobileMenuOpen(false);
+        setIsApiKeyGuideModalOpen(false);
       }
     };
 
@@ -92,7 +110,8 @@ export default function SiteHeader() {
         ? window.localStorage.getItem("ai_agent_locale")
         : null;
 
-    const nextLocale = savedLocale === "en" || savedLocale === "vi" ? savedLocale : null;
+    const nextLocale =
+      savedLocale === "en" || savedLocale === "vi" ? savedLocale : null;
 
     localeSyncedRef.current = true;
 
@@ -119,6 +138,158 @@ export default function SiteHeader() {
   const currentLocaleLabel =
     router.locale === "vi" ? t("header.language.vi") : t("header.language.en");
 
+  const handleApiKeyGuideModalOpen = () => {
+    setIsApiKeyGuideModalOpen(true);
+  };
+
+  const handleApiKeyGuideModalClose = () => {
+    setIsApiKeyGuideModalOpen(false);
+  };
+
+  const apiKeyModal =
+    isApiKeyModalOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/55 px-4 py-6"
+            onClick={handleApiKeyModalClose}
+          >
+            <div
+              className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-sky-500">
+                    {t("aiSpeech.apiKeyLabel")}
+                  </p>
+                  <h3 className="mt-2 text-2xl font-semibold text-zinc-950">
+                    {t("aiSpeech.apiKeyModalTitle")}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-600">
+                    {t("aiSpeech.apiKeyModalDescription")}{" "}
+                    {t("aiSpeech.apiKeyGuideDescription")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleApiKeyGuideModalOpen}
+                    className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-100 hover:text-sky-800"
+                  >
+                    <span>{t("aiSpeech.apiKeyGuideLinkLabel")}</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApiKeyModalClose}
+                  className="cursor-pointer rounded-full border border-sky-100 px-3 py-1 text-sm text-zinc-700 hover:bg-sky-50"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="global-api-key-input"
+                  className="mb-2 block text-sm font-medium text-zinc-700"
+                >
+                  {t("aiSpeech.apiKeyInputLabel")}
+                </label>
+                <input
+                  id="global-api-key-input"
+                  type="password"
+                  value={apiKeyInput}
+                  onChange={(event) => setApiKeyInput(event.target.value)}
+                  placeholder={t("aiSpeech.apiKeyInputPlaceholder")}
+                  className="w-full rounded-2xl border border-sky-100 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-sky-400 focus:bg-white"
+                />
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={handleApiKeyClear}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
+                >
+                  {t("aiSpeech.apiKeyClearLabel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleApiKeyModalClose}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
+                >
+                  {t("aiSpeech.apiKeyCancelLabel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleApiKeySave}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600"
+                >
+                  {t("aiSpeech.apiKeySaveLabel")}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
+  const apiKeyGuideModal =
+    isApiKeyGuideModalOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/65 px-4 py-6"
+            onClick={handleApiKeyGuideModalClose}
+          >
+            <div
+              className="w-full max-w-4xl overflow-hidden rounded-[2rem] border border-sky-100 bg-white shadow-[0_30px_120px_rgba(0,0,0,0.38)]"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-sky-100 px-6 py-5">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-sky-500">
+                    {t("aiSpeech.apiKeyGuideLinkLabel")}
+                  </p>
+                  <h3 className="mt-2 text-2xl font-semibold text-zinc-950">
+                    {t("aiSpeech.apiKeyGuideModalTitle")}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-600">
+                    {t("aiSpeech.apiKeyGuideDescription")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApiKeyGuideModalClose}
+                  className="cursor-pointer rounded-full border border-sky-100 px-3 py-1 text-sm text-zinc-700 hover:bg-sky-50"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="bg-zinc-950">
+                <div className="aspect-video w-full">
+                  <iframe
+                    className="h-full w-full"
+                    src="https://www.youtube.com/embed/6BRyynZkvf0"
+                    title="How to get Gemini API key"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-5">
+                <button
+                  type="button"
+                  onClick={handleApiKeyGuideModalClose}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
+                >
+                  {t("aiSpeech.apiKeyCancelLabel")}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-sky-100/70 bg-white/80 backdrop-blur-2xl">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-3 py-3 sm:px-6 sm:py-4">
@@ -134,7 +305,7 @@ export default function SiteHeader() {
               {t("header.brandTop")}
             </span>
             <span className="truncate text-sm font-semibold text-zinc-950 sm:text-base">
-              {t("header.brandBottom")}
+              {normalizePromptLabel(t("header.brandBottom"))}
             </span>
           </span>
         </Link>
@@ -186,6 +357,26 @@ export default function SiteHeader() {
                   </Link>
                 </li>
               ))}
+
+              <li>
+                <button
+                  type="button"
+                  onClick={handleApiKeyModalOpen}
+                  className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-sky-50 hover:text-sky-700"
+                >
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-sky-500 text-[10px] font-semibold text-white">
+                    AI
+                  </span>
+                  <span>{t("aiSpeech.apiKeyLabel")}</span>
+                  <span className="text-xs text-sky-500">
+                    {isApiKeyReady
+                      ? hasCustomApiKey
+                        ? t("aiSpeech.apiKeyStoredLabel")
+                        : t("aiSpeech.apiKeySystemLabel")
+                      : t("aiSpeech.apiKeySystemLabel")}
+                  </span>
+                </button>
+              </li>
 
               <li ref={languageRef} className="relative">
                 <button
@@ -311,10 +502,33 @@ export default function SiteHeader() {
                   </button>
                 </div>
               </div>
+
+              <div className="mt-3 rounded-2xl border border-sky-100 bg-white p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-sky-500">
+                  {t("aiSpeech.apiKeyLabel")}
+                </p>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {isApiKeyReady
+                    ? hasCustomApiKey
+                      ? t("aiSpeech.apiKeyStoredLabel")
+                      : t("aiSpeech.apiKeySystemLabel")
+                    : t("aiSpeech.apiKeySystemLabel")}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleApiKeyModalOpen}
+                  className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600"
+                >
+                  {t("aiSpeech.apiKeyLabel")}
+                </button>
+              </div>
             </nav>
           </div>
         </>
       ) : null}
+
+      {apiKeyModal}
+      {apiKeyGuideModal}
     </header>
   );
 }
