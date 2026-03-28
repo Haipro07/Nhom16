@@ -32,6 +32,10 @@ class CustomDocument extends Document<DocumentProps> {
             name="google-site-verification"
             content="3jvBRXFPe3JRFE_gBicszdd3MYLR6QCbjUVM7GDfe54"
           />
+          <meta
+            name="google-adsense-account"
+            content="ca-pub-8941795822542636"
+          ></meta>
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/favicon.svg" />
         </Head>
