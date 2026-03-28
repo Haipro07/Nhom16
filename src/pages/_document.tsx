@@ -30,7 +30,7 @@ class CustomDocument extends Document<DocumentProps> {
           <meta name="theme-color" content="#0ea5e9" />
           <meta
             name="google-site-verification"
-            content="SErbXlKnFHOxb659JXUzy3-vvwtMnxtYM0QJ5EKaSO4"
+            content="3jvBRXFPe3JRFE_gBicszdd3MYLR6QCbjUVM7GDfe54"
           />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/favicon.svg" />
