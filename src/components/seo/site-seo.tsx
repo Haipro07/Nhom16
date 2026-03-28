@@ -1,6 +1,11 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
 
+import {
+  getLocaleAlternates,
+  getLocalizedPathname,
+  normalizeLocale,
+} from "@/lib/locale-routing";
 import { getAbsoluteUrl, SITE_NAME } from "@/lib/site-config";
 
 type SchemaObject = Record<string, unknown> | Array<Record<string, unknown>>;
@@ -28,6 +33,14 @@ function getLocaleCode(locale?: string) {
   return "en_US";
 }
 
+function getHrefLang(locale: "en" | "vi") {
+  if (locale === "vi") {
+    return "vi-VN";
+  }
+
+  return "en";
+}
+
 export default function SiteSeo({
   title,
   description,
@@ -36,9 +49,12 @@ export default function SiteSeo({
   imagePath = "/og-image.svg",
 }: SiteSeoProps) {
   const router = useRouter();
-  const canonicalPath = normalizePath(router.asPath || "/");
+  const normalizedLocale = normalizeLocale(router.locale);
+  const pathname = normalizePath(router.asPath || "/");
+  const canonicalPath = getLocalizedPathname(pathname, normalizedLocale);
   const canonicalUrl = getAbsoluteUrl(canonicalPath);
   const imageUrl = getAbsoluteUrl(imagePath);
+  const alternatePaths = getLocaleAlternates(pathname);
   const keywordContent = keywords
     ?.map((keyword) => keyword.trim())
     .filter(Boolean)
@@ -59,6 +75,21 @@ export default function SiteSeo({
         content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
       />
       <link rel="canonical" href={canonicalUrl} />
+      <link
+        rel="alternate"
+        hrefLang={getHrefLang("en")}
+        href={getAbsoluteUrl(alternatePaths.en)}
+      />
+      <link
+        rel="alternate"
+        hrefLang={getHrefLang("vi")}
+        href={getAbsoluteUrl(alternatePaths.vi)}
+      />
+      <link
+        rel="alternate"
+        hrefLang="x-default"
+        href={getAbsoluteUrl(alternatePaths.xDefault)}
+      />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content="website" />
       <meta property="og:title" content={`${title} | ${SITE_NAME}`} />
@@ -71,11 +102,6 @@ export default function SiteSeo({
       <meta name="twitter:title" content={`${title} | ${SITE_NAME}`} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
-      <script
-        async
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8941795822542636"
-        crossOrigin="anonymous"
-      ></script>
       {safeSchema ? (
         <script type="application/ld+json">{safeSchema}</script>
       ) : null}

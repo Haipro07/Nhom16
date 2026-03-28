@@ -26,8 +26,6 @@ export default function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isApiKeyGuideModalOpen, setIsApiKeyGuideModalOpen] = useState(false);
   const languageRef = useRef<HTMLLIElement | null>(null);
-  const localeSyncedRef = useRef(false);
-
   const navItems = useMemo(
     () => [
       { href: "/", label: t("header.nav.home") },
@@ -99,31 +97,6 @@ export default function SiteHeader() {
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
-
-  useEffect(() => {
-    if (!router.isReady || localeSyncedRef.current) {
-      return;
-    }
-
-    const savedLocale =
-      typeof window !== "undefined"
-        ? window.localStorage.getItem("ai_agent_locale")
-        : null;
-
-    const nextLocale =
-      savedLocale === "en" || savedLocale === "vi" ? savedLocale : null;
-
-    localeSyncedRef.current = true;
-
-    if (nextLocale && nextLocale !== router.locale) {
-      void router.replace(router.asPath, router.asPath, { locale: nextLocale });
-      return;
-    }
-
-    if (router.locale && typeof window !== "undefined") {
-      window.localStorage.setItem("ai_agent_locale", router.locale);
-    }
-  }, [router]);
 
   const changeLanguage = (locale: "en" | "vi") => {
     if (typeof window !== "undefined") {

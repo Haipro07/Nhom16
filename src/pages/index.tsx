@@ -5,10 +5,14 @@ import { useTranslation } from "next-i18next/pages";
 import SiteSeo from "@/components/seo/site-seo";
 import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function Home() {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
+  const localizedHomeUrl = getAbsoluteUrl(
+    getLocalizedPathname("/", normalizeLocale(i18n.language))
+  );
 
   const toolCards = [
     {
@@ -69,8 +73,9 @@ export default function Home() {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: SITE_NAME,
-          url: getAbsoluteUrl("/"),
+          url: localizedHomeUrl,
           description: t("home.description"),
+          inLanguage: normalizeLocale(i18n.language) === "vi" ? "vi-VN" : "en",
         }}
       />
       <section className="relative">
