@@ -6,6 +6,7 @@
             "home": "Home",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
+            "developer": "AI Developer",
             "removeBg": "AI Remove BG"
         },
         "language": {
@@ -21,7 +22,7 @@
         "apiKeyNotice": "Add your personal Gemini API key in the header to avoid limits across all features.",
         "ctaSpeech": "Use AI Speech",
         "ctaPrompt": "Use AI Gen Promt",
-        "quickInfoTools": "3",
+        "quickInfoTools": "4",
         "quickInfoHome": "Home page to choose features",
         "quickInfoResponsive": "Responsive interface",
         "appFlowBadge": "App Flow",
@@ -41,7 +42,35 @@
         "promptAction": "Open AI Gen Promt",
         "removeBgBadge": "Remove BG",
         "removeBgDescription": "Remove image backgrounds with Gemini and download a clean transparent result.",
-        "removeBgAction": "Open Remove BG"
+        "removeBgAction": "Open Remove BG",
+        "developerBadge": "Developer Tools",
+        "developerDescription": "Online developer tools for converting JSON and YAML quickly inside your browser.",
+        "developerAction": "Open AI Developer"
+    },
+    "aiDeveloper": {
+  "badge": "AI Developer",
+  "toolsLabel": "Tools",
+  "title": "Online developer tools for JSON to YAML, YAML to JSON, and JSON formatting.",
+  "description": "Use online developer tools to convert JSON to YAML, YAML to JSON, and format JSON quickly for coding, APIs, configs, and debugging.",
+        "startLabel": "Start",
+        "openToolLabel": "Open tool",
+        "backLabel": "Back to AI Developer",
+  "transformNoticeTitle": "Online tools:",
+  "transformNoticeDescription": "Use these tools to convert and format structured data quickly while working with APIs, configs, debugging, and day-to-day development.",
+        "inputTitle": "Source input",
+        "outputTitle": "Converted output",
+  "resetInputLabel": "Load sample",
+  "copyIconLabel": "Copy output",
+  "copySuccessLabel": "Copied",
+  "transformLoadingLabel": "Transforming...",
+        "outputPlaceholder": "Paste or type into the input and the converted result will appear here automatically.",
+        "invalidFormatError": "Invalid format.",
+  "optionJsonToYamlTitle": "JSON to YAML",
+  "optionJsonToYamlDescription": "Convert JSON to readable YAML online for config files, deployment settings, and developer workflows.",
+        "optionYamlToJsonTitle": "YAML to JSON",
+  "optionYamlToJsonDescription": "Convert YAML to formatted JSON online for APIs, validation, testing, and data processing.",
+        "optionFormatJsonTitle": "Format JSON",
+  "optionFormatJsonDescription": "Format JSON online to make minified or messy data easier to read, debug, and reuse."
     },
     "aiSpeech": {
         "toolBadge": "AI Speech tool",
@@ -260,6 +289,7 @@
         "home": "Home",
         "speech": "AI Speech",
         "prompt": "AI Gen Promt",
+        "developer": "AI Developer",
         "copyright": "Built for a smooth AI workflow experience.",
         "removeBg": "Remove BG"
     },

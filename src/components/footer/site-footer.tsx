@@ -10,6 +10,7 @@ export default function SiteFooter() {
     { href: "/", label: t("footer.home") },
     { href: "/ai-speech", label: t("footer.speech") },
     { href: "/ai-gen-prompt", label: normalizePromptLabel(t("footer.prompt")) },
+    { href: "/ai-developer", label: t("footer.developer") },
     { href: "/remove-bg", label: t("footer.removeBg") },
   ];
 
@@ -55,6 +56,7 @@ export default function SiteFooter() {
               <ul className="mt-4 space-y-3 text-sm text-zinc-600">
                 <li>AI Speech</li>
                 <li>AI Gen Prompt</li>
+                <li>{t("footer.developer")}</li>
                 <li>{t("footer.removeBg")}</li>
                 <li>{t("footer.home")}</li>
               </ul>

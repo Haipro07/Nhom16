@@ -56,5 +56,10 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/",
   "/ai-speech",
   "/ai-gen-prompt",
+  "/ai-developer",
+  "/ai-developer/json-to-ts",
+  "/ai-developer/json-to-yaml",
+  "/ai-developer/yaml-to-json",
+  "/ai-developer/format-json",
   "/remove-bg",
 ] as const;

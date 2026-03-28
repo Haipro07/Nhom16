@@ -39,6 +39,14 @@ export default function Home() {
       accent: "from-amber-500/20 via-orange-300/10 to-white",
       action: t("home.removeBgAction"),
     },
+    {
+      href: "/ai-developer",
+      badge: t("home.developerBadge"),
+      title: t("header.nav.developer"),
+      description: t("home.developerDescription"),
+      accent: "from-emerald-500/20 via-teal-300/10 to-white",
+      action: t("home.developerAction"),
+    },
   ];
 
   const steps = [
@@ -48,7 +56,7 @@ export default function Home() {
   ];
 
   const quickInfo = [
-    { value: "3", label: t("home.quickInfoTools") },
+    { value: "4", label: t("home.quickInfoTools") },
     { value: "1", label: t("home.quickInfoHome") },
     { value: "100%", label: t("home.quickInfoResponsive") },
   ];

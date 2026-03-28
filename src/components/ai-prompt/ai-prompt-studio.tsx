@@ -35,7 +35,7 @@ export function AiPromptStudio() {
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-16">
         <div className="rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.12)] backdrop-blur sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sky-500 sm:text-sm">
+          <p className="text-xs font-semibold uppercase text-sky-500 sm:text-sm">
             {prompt.builderBadge}
           </p>
           <h1 className="mt-3 max-w-3xl text-3xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">

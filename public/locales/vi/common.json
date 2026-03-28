@@ -6,6 +6,7 @@
             "home": "Trang chủ",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
+            "developer": "AI Developer",
             "removeBg": "AI Xóa nền"
         },
         "language": {
@@ -21,7 +22,7 @@
         "apiKeyNotice": "Hãy thêm Gemini API key cá nhân của bạn  để không bị giới hạn khi dùng các tính năng.",
         "ctaSpeech": "Dùng AI Speech",
         "ctaPrompt": "Dùng AI Gen Promt",
-        "quickInfoTools": "3",
+        "quickInfoTools": "4",
         "quickInfoHome": "Trang chủ để chọn chức năng",
         "quickInfoResponsive": "Giao diện responsive",
         "appFlowBadge": "Luồng sử dụng",
@@ -41,7 +42,35 @@
         "promptAction": "Mở AI Gen Promt",
         "removeBgBadge": "Xóa nền",
         "removeBgDescription": "Xóa nền ảnh bằng Gemini và tải về kết quả trong suốt, sạch đẹp.",
-        "removeBgAction": "Mở Xóa nền"
+        "removeBgAction": "Mở Xóa nền",
+        "developerBadge": "Công cụ Developer",
+        "developerDescription": "Các công cụ online cho developer để chuyển đổi JSON và YAML nhanh ngay trong trình duyệt.",
+        "developerAction": "Mở AI Developer"
+    },
+    "aiDeveloper": {
+  "badge": "AI Developer",
+  "toolsLabel": "Công cụ",
+  "title": "Công cụ online cho developer để chuyển JSON sang YAML, YAML sang JSON và format JSON.",
+  "description": "Dùng các công cụ online cho developer để chuyển JSON sang YAML, YAML sang JSON và format JSON nhanh cho code, API, file cấu hình và debug.",
+        "startLabel": "Bắt đầu",
+        "openToolLabel": "Mở công cụ",
+        "backLabel": "Quay lại AI Developer",
+  "transformNoticeTitle": "Công cụ online:",
+  "transformNoticeDescription": "Dùng các công cụ này để chuyển đổi và format dữ liệu có cấu trúc nhanh hơn khi làm việc với API, file cấu hình, debug và các tác vụ lập trình hằng ngày.",
+        "inputTitle": "Dữ liệu đầu vào",
+        "outputTitle": "Kết quả chuyển đổi",
+  "resetInputLabel": "Nạp mẫu",
+  "copyIconLabel": "Sao chép kết quả",
+  "copySuccessLabel": "Đã sao chép",
+  "transformLoadingLabel": "Đang chuyển đổi...",
+        "outputPlaceholder": "Dán hoặc nhập vào ô bên trái, kết quả chuyển đổi sẽ tự hiện ở đây.",
+        "invalidFormatError": "Format sai.",
+  "optionJsonToYamlTitle": "JSON sang YAML",
+  "optionJsonToYamlDescription": "Chuyển JSON sang YAML online dễ đọc cho file cấu hình, thiết lập deploy và workflow lập trình.",
+        "optionYamlToJsonTitle": "YAML sang JSON",
+  "optionYamlToJsonDescription": "Chuyển YAML sang JSON online đã format cho API, kiểm tra dữ liệu, test và xử lý đầu vào.",
+        "optionFormatJsonTitle": "Format JSON",
+  "optionFormatJsonDescription": "Format JSON online để dữ liệu bị nén hoặc lộn xộn dễ đọc, dễ debug và dễ tái sử dụng hơn."
     },
     "aiSpeech": {
         "toolBadge": "Công cụ AI Speech",
@@ -260,6 +289,7 @@
         "home": "Trang chủ",
         "speech": "AI Speech",
         "prompt": "AI Gen Promt",
+        "developer": "AI Developer",
         "copyright": "Tối ưu cho trải nghiệm làm việc AI mượt mà.",
         "removeBg": "Xóa nền"
     },
