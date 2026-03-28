@@ -39,7 +39,10 @@ export default function SiteSeo({
   const canonicalPath = normalizePath(router.asPath || "/");
   const canonicalUrl = getAbsoluteUrl(canonicalPath);
   const imageUrl = getAbsoluteUrl(imagePath);
-  const keywordContent = keywords?.map((keyword) => keyword.trim()).filter(Boolean).join(", ");
+  const keywordContent = keywords
+    ?.map((keyword) => keyword.trim())
+    .filter(Boolean)
+    .join(", ");
   const safeSchema = schema
     ? JSON.stringify(schema).replace(/</g, "\\u003c")
     : null;
@@ -48,7 +51,9 @@ export default function SiteSeo({
     <Head>
       <title>{`${title} | ${SITE_NAME}`}</title>
       <meta name="description" content={description} />
-      {keywordContent ? <meta name="keywords" content={keywordContent} /> : null}
+      {keywordContent ? (
+        <meta name="keywords" content={keywordContent} />
+      ) : null}
       <meta
         name="robots"
         content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
@@ -66,6 +71,11 @@ export default function SiteSeo({
       <meta name="twitter:title" content={`${title} | ${SITE_NAME}`} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
+      <script
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8941795822542636"
+        crossOrigin="anonymous"
+      ></script>
       {safeSchema ? (
         <script type="application/ld+json">{safeSchema}</script>
       ) : null}

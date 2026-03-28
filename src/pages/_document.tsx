@@ -36,6 +36,11 @@ class CustomDocument extends Document<DocumentProps> {
             name="google-adsense-account"
             content="ca-pub-8941795822542636"
           ></meta>
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8941795822542636"
+            crossOrigin="anonymous"
+          ></script>
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/favicon.svg" />
         </Head>
