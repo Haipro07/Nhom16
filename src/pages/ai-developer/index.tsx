@@ -27,7 +27,9 @@ export default function AiDeveloperPage() {
     });
   };
 
-  const toolCards = AI_DEVELOPER_TOOL_SLUGS.map((slug) => {
+  const developerToolCards = AI_DEVELOPER_TOOL_SLUGS.filter(
+    (slug) => !slug.startsWith("rsa-")
+  ).map((slug) => {
     const content = getToolContent(slug, t);
 
     return {
@@ -37,6 +39,40 @@ export default function AiDeveloperPage() {
       outputLabel: getAiDeveloperOutputLabel(slug),
     };
   });
+  const rsaToolCards = [
+    {
+      href: "/ai-developer/rsa-key-generator",
+      title: t("aiDeveloper.optionRsaKeyGeneratorTitle"),
+      description: t("aiDeveloper.optionRsaKeyGeneratorDescription"),
+    },
+    {
+      href: "/ai-developer/rsa-sign",
+      title: t("aiDeveloper.optionRsaSignTitle"),
+      description: t("aiDeveloper.optionRsaSignDescription"),
+    },
+    {
+      href: "/ai-developer/rsa-verify",
+      title: t("aiDeveloper.optionRsaVerifyTitle"),
+      description: t("aiDeveloper.optionRsaVerifyDescription"),
+    },
+    {
+      href: "/ai-developer/rsa-encrypt",
+      title: t("aiDeveloper.optionRsaEncryptTitle"),
+      description: t("aiDeveloper.optionRsaEncryptDescription"),
+    },
+    {
+      href: "/ai-developer/rsa-decrypt",
+      title: t("aiDeveloper.optionRsaDecryptTitle"),
+      description: t("aiDeveloper.optionRsaDecryptDescription"),
+    },
+  ];
+  const rsaToolsUrl = getAbsoluteUrl(getLocalizedPathname("/ai-developer", locale));
+  const rsaItemList = rsaToolCards.map((tool, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: tool.title,
+    item: getAbsoluteUrl(getLocalizedPathname(tool.href, locale)),
+  }));
 
   return (
     <div className="relative overflow-hidden">
@@ -45,6 +81,21 @@ export default function AiDeveloperPage() {
         description={t("aiDeveloper.description")}
         keywords={[
           "AI developer tools",
+          "rsa tools",
+          "rsa tools online",
+          "rsa key generator online",
+          "rsa sign online",
+          "rsa verify online",
+          "rsa encrypt online",
+          "rsa decrypt online",
+          "generate rsa key pair online",
+          "rsa private public key generator",
+          "typescript to default value online",
+          "default value generator from typescript",
+          "typescript default value generator",
+          "json to default value online",
+          "default value generator from json",
+          "json default value generator",
           "json to yaml online",
           "yaml to json online",
           "json formatter online",
@@ -63,22 +114,46 @@ export default function AiDeveloperPage() {
           "công cụ developer online",
           "công cụ lập trình online",
           "công cụ json online",
+          "rsa key generator",
+          "tạo rsa key",
+          "ký rsa",
+          "xác minh rsa",
+          "mã hóa rsa",
+          "giải mã rsa",
+          "typescript sang giá trị mặc định",
+          "json sang giá trị mặc định",
           "chuyển đổi yaml json",
           "json sang yaml",
           "YAML sang JSON",
           "format json online",
           "format json đẹp",
         ]}
-        schema={{
-          "@context": "https://schema.org",
-          "@type": "WebApplication",
-          name: `${SITE_NAME} Developer`,
-          description: t("aiDeveloper.description"),
-          url: pageUrl,
-          applicationCategory: "DeveloperApplication",
-          operatingSystem: "Web",
-          inLanguage: locale === "vi" ? "vi-VN" : "en",
-        }}
+        schema={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: `${SITE_NAME} Developer`,
+            description: t("aiDeveloper.description"),
+            url: pageUrl,
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: t("aiDeveloper.rsaToolsSchemaTitle"),
+            itemListOrder: "https://schema.org/ItemListOrderAscending",
+            numberOfItems: rsaItemList.length,
+            url: rsaToolsUrl,
+            itemListElement: rsaItemList,
+          },
+        ]}
       />
 
       <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,197,94,0.16),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.22),_transparent_36%)]" />
@@ -94,7 +169,7 @@ export default function AiDeveloperPage() {
             </p>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            {toolCards.map((tool) => (
+            {developerToolCards.map((tool) => (
               <Link
                 key={tool.href}
                 href={tool.href}
@@ -110,6 +185,41 @@ export default function AiDeveloperPage() {
                   {tool.description}
                 </p>
                 <div className="mt-4 inline-flex items-center text-sm font-semibold text-sky-700 transition-transform group-hover:translate-x-1">
+                  {t("aiDeveloper.openToolLabel")}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6 sm:pb-8">
+        <div className="rounded-[2rem] border border-emerald-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(34,197,94,0.10)] backdrop-blur sm:p-5">
+          <div className="mb-4">
+            <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
+              {t("aiDeveloper.rsaToolsLabel")}
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-600">
+              {t("aiDeveloper.rsaToolsDescription")}
+            </p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {rsaToolCards.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="group rounded-[1.6rem] border border-emerald-100 bg-white p-5 shadow-[0_18px_60px_rgba(34,197,94,0.08)] transition-all hover:-translate-y-1 hover:border-emerald-200"
+              >
+                <p className="text-xs font-semibold uppercase text-emerald-600">
+                  RSA
+                </p>
+                <h2 className="mt-2 text-2xl font-semibold text-zinc-950">
+                  {tool.title}
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-zinc-600">
+                  {tool.description}
+                </p>
+                <div className="mt-4 inline-flex items-center text-sm font-semibold text-emerald-700 transition-transform group-hover:translate-x-1">
                   {t("aiDeveloper.openToolLabel")}
                 </div>
               </Link>
@@ -155,6 +265,21 @@ function getToolContent(
   t: (key: string) => string
 ) {
   switch (slug) {
+    case "json-to-ts":
+      return {
+        title: t("aiDeveloper.optionJsonToTsTitle"),
+        description: t("aiDeveloper.optionJsonToTsDescription"),
+      };
+    case "ts-to-default-value":
+      return {
+        title: t("aiDeveloper.optionTsToDefaultValueTitle"),
+        description: t("aiDeveloper.optionTsToDefaultValueDescription"),
+      };
+    case "json-to-default-value":
+      return {
+        title: t("aiDeveloper.optionJsonToDefaultValueTitle"),
+        description: t("aiDeveloper.optionJsonToDefaultValueDescription"),
+      };
     case "json-to-yaml":
       return {
         title: t("aiDeveloper.optionJsonToYamlTitle"),

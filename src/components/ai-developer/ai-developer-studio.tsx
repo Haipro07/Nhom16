@@ -15,10 +15,303 @@ async function transformJsonToTypescript(value: string) {
   return run("Root", value, JSON.stringify({ output_mode: "typescript" }));
 }
 
+async function transformTypescriptToDefaultValue(value: string) {
+  type TsInterfaceDeclaration = import("typescript").InterfaceDeclaration;
+  type TsTypeAliasDeclaration = import("typescript").TypeAliasDeclaration;
+  type TsTypeNode = import("typescript").TypeNode;
+  type TsTypeLiteralNode = import("typescript").TypeLiteralNode;
+  type TsPropertyName = import("typescript").PropertyName;
+  const ts = await import("typescript");
+  const sourceFile = ts.createSourceFile(
+    "input.ts",
+    value,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  );
+  const declarations = new Map<string, TsInterfaceDeclaration | TsTypeAliasDeclaration>();
+  const candidates: Array<TsInterfaceDeclaration | TsTypeAliasDeclaration> = [];
+
+  sourceFile.forEachChild((node) => {
+    if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) {
+      declarations.set(node.name.text, node);
+      candidates.push(node);
+    }
+  });
+
+  const rootDeclaration = candidates.at(-1);
+
+  if (!rootDeclaration) {
+    throw new Error("Invalid TypeScript");
+  }
+
+  const buildFromDeclaration = (
+    declaration: TsInterfaceDeclaration | TsTypeAliasDeclaration,
+    seen = new Set<string>()
+  ): unknown => {
+    const declarationName = declaration.name.text;
+
+    if (seen.has(declarationName)) {
+      return null;
+    }
+
+    const nextSeen = new Set(seen);
+    nextSeen.add(declarationName);
+
+    if (ts.isInterfaceDeclaration(declaration)) {
+      return buildFromInterface(declaration, nextSeen);
+    }
+
+    return buildFromTypeNode(declaration.type, nextSeen);
+  };
+
+  const buildFromInterface = (
+    declaration: TsInterfaceDeclaration,
+    seen: Set<string>
+  ) => {
+    const result: Record<string, unknown> = {};
+
+    for (const heritageClause of declaration.heritageClauses ?? []) {
+      for (const inheritedType of heritageClause.types) {
+        const inheritedValue = buildFromTypeNode(inheritedType, seen);
+
+        if (
+          inheritedValue &&
+          typeof inheritedValue === "object" &&
+          !Array.isArray(inheritedValue)
+        ) {
+          Object.assign(result, inheritedValue);
+        }
+      }
+    }
+
+    for (const member of declaration.members) {
+      if (!ts.isPropertySignature(member)) {
+        continue;
+      }
+
+      const key = getPropertyName(member.name);
+
+      if (!key) {
+        continue;
+      }
+
+      result[key] = buildFromTypeNode(member.type, seen);
+    }
+
+    return result;
+  };
+
+  const buildFromTypeLiteral = (node: TsTypeLiteralNode, seen: Set<string>) => {
+    const result: Record<string, unknown> = {};
+
+    for (const member of node.members) {
+      if (!ts.isPropertySignature(member)) {
+        continue;
+      }
+
+      const key = getPropertyName(member.name);
+
+      if (!key) {
+        continue;
+      }
+
+      result[key] = buildFromTypeNode(member.type, seen);
+    }
+
+    return result;
+  };
+
+  const buildFromTypeNode = (
+    node: TsTypeNode | undefined,
+    seen: Set<string>
+  ): unknown => {
+    if (!node) {
+      return null;
+    }
+
+    if (node.kind === ts.SyntaxKind.StringKeyword) {
+      return "";
+    }
+
+    if (
+      node.kind === ts.SyntaxKind.NumberKeyword ||
+      node.kind === ts.SyntaxKind.BigIntKeyword
+    ) {
+      return 0;
+    }
+
+    if (node.kind === ts.SyntaxKind.BooleanKeyword) {
+      return false;
+    }
+
+    if (
+      node.kind === ts.SyntaxKind.NullKeyword ||
+      node.kind === ts.SyntaxKind.UndefinedKeyword ||
+      node.kind === ts.SyntaxKind.VoidKeyword ||
+      node.kind === ts.SyntaxKind.NeverKeyword ||
+      node.kind === ts.SyntaxKind.UnknownKeyword
+    ) {
+      return null;
+    }
+
+    if (
+      node.kind === ts.SyntaxKind.AnyKeyword ||
+      node.kind === ts.SyntaxKind.ObjectKeyword
+    ) {
+      return {};
+    }
+
+    if (ts.isArrayTypeNode(node) || ts.isTupleTypeNode(node)) {
+      return [];
+    }
+
+    if (ts.isParenthesizedTypeNode(node)) {
+      return buildFromTypeNode(node.type, seen);
+    }
+
+    if (ts.isTypeLiteralNode(node)) {
+      return buildFromTypeLiteral(node, seen);
+    }
+
+    if (ts.isLiteralTypeNode(node)) {
+      const literal = node.literal;
+
+      if (ts.isStringLiteral(literal)) {
+        return literal.text;
+      }
+
+      if (ts.isNumericLiteral(literal)) {
+        return Number(literal.text);
+      }
+
+      if (literal.kind === ts.SyntaxKind.TrueKeyword) {
+        return true;
+      }
+
+      if (literal.kind === ts.SyntaxKind.FalseKeyword) {
+        return false;
+      }
+
+      return null;
+    }
+
+    if (ts.isUnionTypeNode(node)) {
+      const preferredNode = node.types.find(
+        (typeNode) =>
+          !(
+            typeNode.kind === ts.SyntaxKind.UndefinedKeyword ||
+            typeNode.kind === ts.SyntaxKind.NullKeyword
+          )
+      );
+
+      return buildFromTypeNode(preferredNode ?? node.types[0], seen);
+    }
+
+    if (ts.isIntersectionTypeNode(node)) {
+      return node.types.reduce<Record<string, unknown>>((accumulator, typeNode) => {
+        const nextValue = buildFromTypeNode(typeNode, seen);
+
+        if (
+          nextValue &&
+          typeof nextValue === "object" &&
+          !Array.isArray(nextValue)
+        ) {
+          Object.assign(accumulator, nextValue);
+        }
+
+        return accumulator;
+      }, {});
+    }
+
+    if (ts.isTypeOperatorNode(node)) {
+      return buildFromTypeNode(node.type, seen);
+    }
+
+    if (ts.isTypeReferenceNode(node)) {
+      const typeName = node.typeName.getText(sourceFile);
+
+      if (typeName === "Array" || typeName === "ReadonlyArray") {
+        return [];
+      }
+
+      if (
+        typeName === "Partial" ||
+        typeName === "Required" ||
+        typeName === "Readonly" ||
+        typeName === "Pick" ||
+        typeName === "Omit"
+      ) {
+        return buildFromTypeNode(node.typeArguments?.[0], seen);
+      }
+
+      if (typeName === "Record") {
+        return {};
+      }
+
+      const referencedDeclaration = declarations.get(typeName);
+
+      if (referencedDeclaration) {
+        return buildFromDeclaration(referencedDeclaration, seen);
+      }
+
+      return null;
+    }
+
+    return null;
+  };
+
+  const getPropertyName = (name: TsPropertyName | undefined) => {
+    if (!name) {
+      return null;
+    }
+
+    if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+      return name.text;
+    }
+
+    return null;
+  };
+
+  return JSON.stringify(buildFromDeclaration(rootDeclaration), null, 2);
+}
+
+function buildDefaultValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return [];
+  }
+
+  if (value === null) {
+    return null;
+  }
+
+  switch (typeof value) {
+    case "string":
+      return "";
+    case "number":
+      return 0;
+    case "boolean":
+      return false;
+    case "object":
+      return Object.fromEntries(
+        Object.entries(value).map(([key, nestedValue]) => [
+          key,
+          buildDefaultValue(nestedValue),
+        ])
+      );
+    default:
+      return null;
+  }
+}
+
 async function transformValue(slug: AiDeveloperToolSlug, value: string) {
   switch (slug) {
     case "json-to-ts":
       return transformJsonToTypescript(value);
+    case "ts-to-default-value":
+      return transformTypescriptToDefaultValue(value);
+    case "json-to-default-value":
+      return JSON.stringify(buildDefaultValue(JSON.parse(value)), null, 2);
     case "json-to-yaml":
       return stringifyYaml(JSON.parse(value));
     case "yaml-to-json":
