@@ -109,7 +109,7 @@ export default function AiDeveloperToolPage({
 
       <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,197,94,0.16),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.22),_transparent_36%)]" />
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-4 pt-8 sm:px-6 sm:pb-6 sm:pt-10">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-4 pt-6 sm:px-5 sm:pb-5 sm:pt-8">
         <div className="rounded-full border border-sky-100 bg-white/88 px-4 py-3 shadow-[0_18px_50px_rgba(14,165,233,0.10)] backdrop-blur">
           <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
             <Link
@@ -124,7 +124,7 @@ export default function AiDeveloperToolPage({
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
         {tool === "rsa-key-generator" ? (
           <RsaKeyGeneratorStudio />
         ) : tool === "rsa-sign" ||

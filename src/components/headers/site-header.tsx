@@ -275,7 +275,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-sky-100/70 bg-white/80 backdrop-blur-2xl">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-2 py-2.5 sm:px-4 sm:py-3 lg:px-5">
+      <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-2 px-2 py-2.5 sm:px-4 sm:py-3 lg:px-5">
         <Link
           href="/"
           className="inline-flex min-w-0 items-center gap-2 rounded-full border border-sky-100 bg-white px-2.5 py-1.5 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 sm:px-3"

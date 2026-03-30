@@ -160,7 +160,7 @@ export default function AiDeveloperPage() {
 
       <section
         ref={studioSectionRef}
-        className="mx-auto w-full max-w-6xl px-4 pb-6 pt-8 sm:px-6 sm:pb-8 sm:pt-12"
+        className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10"
       >
         <div className="rounded-[2rem] border border-sky-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(14,165,233,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
@@ -193,7 +193,7 @@ export default function AiDeveloperPage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6 sm:pb-8">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-5 sm:px-5 sm:pb-7">
         <div className="rounded-[2rem] border border-emerald-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(34,197,94,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
             <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
@@ -228,7 +228,7 @@ export default function AiDeveloperPage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
         <div className="rounded-[2rem] border border-sky-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(14,165,233,0.12)] backdrop-blur sm:p-8">
           <div className="max-w-3xl">
             <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">

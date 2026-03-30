@@ -27,7 +27,7 @@ export function RemoveBgStudio() {
     <div className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(245,158,11,0.22),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.18),_transparent_34%)]" />
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-16">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 pt-6 sm:px-5 sm:pb-20 sm:pt-14">
         <div className="rounded-[2rem] border border-amber-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(245,158,11,0.12)] backdrop-blur sm:p-8">
           <p className="text-xs font-semibold uppercase text-amber-600 sm:text-sm">
             {removeBg.labels.heroBadge}

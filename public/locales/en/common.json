@@ -374,7 +374,8 @@
         "prompt": "AI Gen Promt",
         "developer": "Tools Developer",
         "copyright": "Built for a smooth AI workflow experience.",
-        "removeBg": "Remove BG"
+        "removeBg": "Remove BG",
+        "builtBy": "Developed by sydev2804@gmail.com"
     },
     "aiRemoveBg": {
         "badge": "Remove BG",

@@ -46,7 +46,7 @@ export default function AiSpeechPage() {
       />
       <div className="absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.2),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.24),_transparent_34%)]" />
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pb-12 sm:pt-16">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-6 pt-8 sm:px-5 sm:pb-10 sm:pt-14">
         <div className="space-y-8">
           <AiSpeechComposerCard
             audioPlayerRef={speech.audioPlayerRef}
@@ -117,7 +117,7 @@ export default function AiSpeechPage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <AiSpeechQuickFill
             onSelectPrompt={speech.setText}

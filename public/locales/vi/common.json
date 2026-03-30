@@ -374,7 +374,8 @@
         "prompt": "AI Gen Promt",
         "developer": "Tools Developer",
         "copyright": "Tối ưu cho trải nghiệm làm việc AI mượt mà.",
-        "removeBg": "Xóa nền"
+        "removeBg": "Xóa nền",
+        "builtBy": "Được phát triển bởi sydev2804@gmail.com"
     },
     "aiRemoveBg": {
         "badge": "Xóa nền",

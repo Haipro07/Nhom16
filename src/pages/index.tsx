@@ -128,7 +128,7 @@ export default function Home() {
       />
       <section className="relative">
         <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.28),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.18),_transparent_34%)]" />
-        <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-6xl flex-col justify-center px-4 py-14 sm:px-6 sm:py-18">
+        <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-[88rem] flex-col justify-center px-3 py-10 sm:px-5 sm:py-14">
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
             <div className="space-y-8">
               <div className="inline-flex items-center gap-3 rounded-full border border-sky-200/80 bg-white/80 px-4 py-2 text-sm font-medium text-sky-700 shadow-sm backdrop-blur">
@@ -250,7 +250,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <section className="mx-auto w-full max-w-[88rem] px-3 py-6 sm:px-5 sm:py-10">
         <div className="rounded-[2rem] border border-sky-100 bg-white/80 p-5 shadow-[0_20px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-8">
           <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
