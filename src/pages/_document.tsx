@@ -28,10 +28,10 @@ class CustomDocument extends Document<DocumentProps> {
       <Html lang={locale}>
         <Head>
           <meta name="theme-color" content="#0ea5e9" />
-          <meta
+          {/* <meta
             name="google-site-verification"
             content="SErbXlKnFHOxb659JXUzy3-vvwtMnxtYM0QJ5EKaSO4"
-          />
+          /> */}
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/favicon.svg" />
         </Head>
