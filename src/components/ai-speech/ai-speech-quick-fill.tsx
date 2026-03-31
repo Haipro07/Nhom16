@@ -20,7 +20,7 @@ export function AiSpeechQuickFill({
             key={prompt}
             type="button"
             onClick={() => onSelectPrompt(prompt)}
-            className="w-full rounded-[1.5rem] border border-sky-100 bg-sky-50 px-4 py-4 text-left text-sm leading-7 text-zinc-700 transition-colors hover:bg-sky-100"
+            className="w-full cursor-pointer rounded-[1.5rem] border border-sky-100 bg-sky-50 px-4 py-4 text-left text-sm leading-7 text-zinc-700 transition-colors hover:bg-sky-100"
           >
             {prompt}
           </button>

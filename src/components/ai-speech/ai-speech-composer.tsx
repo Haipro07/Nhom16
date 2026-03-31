@@ -129,7 +129,7 @@ export function AiSpeechComposerCard({
 
         <div className="mt-6 space-y-5">
           <div className="rounded-2xl border border-sky-100 bg-sky-50/50 px-4 py-3">
-            <p className="text-xs uppercase tracking-wide text-sky-600">
+            <p className="text-xs uppercase text-sky-600">
               {apiKeyLabel}
             </p>
             <p className="mt-1 text-sm text-zinc-700">
@@ -160,7 +160,7 @@ export function AiSpeechComposerCard({
               placeholder={textPlaceholder}
             />
             <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3">
-              <p className="text-xs uppercase tracking-wide text-sky-600">
+              <p className="text-xs uppercase text-sky-600">
                 {canUseSystemQuota ? dailyCharsLabel : apiKeyStoredLabel}
               </p>
               {canUseSystemQuota ? (

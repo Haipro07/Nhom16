@@ -5,12 +5,24 @@ import { useTranslation } from "next-i18next/pages";
 import SiteSeo from "@/components/seo/site-seo";
 import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function Home() {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
+  const localizedHomeUrl = getAbsoluteUrl(
+    getLocalizedPathname("/", normalizeLocale(i18n.language))
+  );
 
   const toolCards = [
+    {
+      href: "/ai-developer",
+      badge: t("home.developerBadge"),
+      title: t("header.nav.developer"),
+      description: t("home.developerDescription"),
+      accent: "from-emerald-500/20 via-teal-300/10 to-white",
+      action: t("home.developerAction"),
+    },
     {
       href: "/ai-speech",
       badge: t("home.speechBadge"),
@@ -44,7 +56,7 @@ export default function Home() {
   ];
 
   const quickInfo = [
-    { value: "3", label: t("home.quickInfoTools") },
+    { value: "11", label: t("home.quickInfoTools") },
     { value: "1", label: t("home.quickInfoHome") },
     { value: "100%", label: t("home.quickInfoResponsive") },
   ];
@@ -56,26 +68,67 @@ export default function Home() {
         description={t("home.description")}
         keywords={[
           "AI tool hub",
+          "tools developer",
+          "developer tools online",
+          "json to yaml online",
+          "yaml to json online",
+          "json formatter online",
+          "json to typescript online",
+          "typescript to default value online",
+          "json to default value online",
+          "rsa key generator online",
+          "rsa sign online",
+          "rsa verify online",
+          "rsa encrypt online",
+          "rsa decrypt online",
           "AI speech",
           "AI prompt generator",
           "AI Gen Prompt",
           "text to speech",
           "prompt builder",
+          "công cụ developer online",
+          "công cụ json online",
+          "công cụ rsa online",
           "công cụ AI",
           "chuyển văn bản thành giọng nói",
           "tạo prompt AI",
         ]}
-        schema={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: SITE_NAME,
-          url: getAbsoluteUrl("/"),
-          description: t("home.description"),
-        }}
+        schema={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            url: localizedHomeUrl,
+            description: t("home.description"),
+            inLanguage: normalizeLocale(i18n.language) === "vi" ? "vi-VN" : "en",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: t("header.nav.developer"),
+            description: t("home.developerSeoDescription"),
+            url: getAbsoluteUrl(
+              getLocalizedPathname("/ai-developer", normalizeLocale(i18n.language))
+            ),
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web",
+            inLanguage: normalizeLocale(i18n.language) === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              t("home.developerFeatureJson"),
+              t("home.developerFeatureTypescript"),
+              t("home.developerFeatureRsa"),
+            ],
+          },
+        ]}
       />
       <section className="relative">
         <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.28),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.18),_transparent_34%)]" />
-        <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-6xl flex-col justify-center px-4 py-14 sm:px-6 sm:py-18">
+        <div className="mx-auto flex min-h-[calc(100vh-73px)] w-full max-w-[88rem] flex-col justify-center px-3 py-10 sm:px-5 sm:py-14">
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
             <div className="space-y-8">
               <div className="inline-flex items-center gap-3 rounded-full border border-sky-200/80 bg-white/80 px-4 py-2 text-sm font-medium text-sky-700 shadow-sm backdrop-blur">
@@ -84,6 +137,31 @@ export default function Home() {
               </div>
 
               <div className="space-y-5">
+                <div className="max-w-2xl rounded-[1.8rem] border border-emerald-200 bg-emerald-50/90 p-5 shadow-sm">
+                  <p className="text-xs font-semibold uppercase text-emerald-700">
+                    {t("home.developerHeroBadge")}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-semibold uppercase text-zinc-950 sm:text-3xl">
+                    {t("home.developerHeroTitle")}
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-zinc-700 sm:text-base">
+                    {t("home.developerHeroDescription")}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-emerald-800">
+                    <span className="rounded-full border border-emerald-200 bg-white px-3 py-1">
+                      JSON
+                    </span>
+                    <span className="rounded-full border border-emerald-200 bg-white px-3 py-1">
+                      TypeScript
+                    </span>
+                    <span className="rounded-full border border-emerald-200 bg-white px-3 py-1">
+                      YAML
+                    </span>
+                    <span className="rounded-full border border-emerald-200 bg-white px-3 py-1">
+                      RSA
+                    </span>
+                  </div>
+                </div>
                 <h1 className="max-w-4xl text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl lg:text-6xl">
                   {t("home.title")}
                 </h1>
@@ -96,6 +174,12 @@ export default function Home() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/ai-developer"
+                  className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  {t("home.developerAction")}
+                </Link>
                 <Link
                   href="/ai-speech"
                   className="inline-flex items-center justify-center rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-600"
@@ -166,7 +250,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <section className="mx-auto w-full max-w-[88rem] px-3 py-6 sm:px-5 sm:py-10">
         <div className="rounded-[2rem] border border-sky-100 bg-white/80 p-5 shadow-[0_20px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-8">
           <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>

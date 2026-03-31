@@ -5,12 +5,14 @@ import { RemoveBgStudio } from "@/components/remove-bg/remove-bg-studio";
 import SiteSeo from "@/components/seo/site-seo";
 import { getRemoveBgLabels } from "@/hooks/use-remove-bg";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function RemoveBgPage() {
   const { i18n } = useTranslation("common");
   const labels = getRemoveBgLabels(i18n.language);
-  const pageUrl = getAbsoluteUrl("/remove-bg");
+  const locale = normalizeLocale(i18n.language);
+  const pageUrl = getAbsoluteUrl(getLocalizedPathname("/remove-bg", locale));
 
   return (
     <>
@@ -25,7 +27,7 @@ export default function RemoveBgPage() {
             name: `${labels.seoTitle} | ${SITE_NAME}`,
             description: labels.seoDescription,
             url: pageUrl,
-            inLanguage: i18n.language.startsWith("vi") ? "vi-VN" : "en-US",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
           },
           {
             "@context": "https://schema.org",
@@ -82,7 +84,7 @@ export default function RemoveBgPage() {
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: getAbsoluteUrl("/"),
+                item: getAbsoluteUrl(getLocalizedPathname("/", locale)),
               },
               {
                 "@type": "ListItem",

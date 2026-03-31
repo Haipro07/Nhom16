@@ -17,12 +17,15 @@ class CustomDocument extends Document<DocumentProps> {
 
     return {
       ...initialProps,
-      locale: ctx.locale ?? "en",
+      locale: ctx.locale && ctx.locale !== "default" ? ctx.locale : "en",
     };
   }
 
   render() {
-    const locale = this.props.locale ?? "en";
+    const locale =
+      this.props.locale && this.props.locale !== "default"
+        ? this.props.locale
+        : "en";
 
     return (
       <Html lang={locale}>

@@ -4,10 +4,13 @@ import { useTranslation } from "next-i18next/pages";
 import SiteSeo from "@/components/seo/site-seo";
 import { AiPromptStudio } from "@/components/ai-prompt/ai-prompt-studio";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { getAbsoluteUrl } from "@/lib/site-config";
 
 export default function AiGenPromptPage() {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
+  const locale = normalizeLocale(i18n.language);
+  const pageUrl = getAbsoluteUrl(getLocalizedPathname("/ai-gen-prompt", locale));
 
   return (
     <>
@@ -30,9 +33,10 @@ export default function AiGenPromptPage() {
           "@type": "WebApplication",
           name: "AI Gen Prompt",
           description: t("aiPrompt.description"),
-          url: getAbsoluteUrl("/ai-gen-prompt"),
+          url: pageUrl,
           applicationCategory: "ProductivityApplication",
           operatingSystem: "Web",
+          inLanguage: locale === "vi" ? "vi-VN" : "en",
         }}
       />
       <AiPromptStudio />

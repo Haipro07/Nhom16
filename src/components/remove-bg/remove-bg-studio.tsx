@@ -27,9 +27,9 @@ export function RemoveBgStudio() {
     <div className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(245,158,11,0.22),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.18),_transparent_34%)]" />
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-16">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 pt-6 sm:px-5 sm:pb-20 sm:pt-14">
         <div className="rounded-[2rem] border border-amber-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(245,158,11,0.12)] backdrop-blur sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-600 sm:text-sm">
+          <p className="text-xs font-semibold uppercase text-amber-600 sm:text-sm">
             {removeBg.labels.heroBadge}
           </p>
           <h1 className="mt-3 max-w-3xl text-3xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
@@ -52,7 +52,7 @@ export function RemoveBgStudio() {
 
           <div className="mt-6 grid gap-3 md:grid-cols-[1fr_auto]">
             <div className="rounded-3xl border border-amber-100 bg-amber-50/70 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+              <p className="text-xs font-semibold uppercase text-amber-700">
                 {removeBg.labels.quotaTitle}
               </p>
               <p className="mt-1 text-sm font-medium text-zinc-900">
@@ -65,7 +65,7 @@ export function RemoveBgStudio() {
               ) : null}
             </div>
             <div className="rounded-3xl border border-sky-100 bg-sky-50/70 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <p className="text-xs font-semibold uppercase text-sky-700">
                 {removeBg.labels.engineLabel}
               </p>
               <p className="mt-1 text-sm font-medium text-zinc-900">
@@ -113,7 +113,7 @@ export function RemoveBgStudio() {
               <p className="mt-2 text-xs leading-6 text-zinc-500">
                 {removeBg.labels.dropZoneHelper}
               </p>
-              <p className="mt-4 text-xs uppercase tracking-wide text-sky-500">
+              <p className="mt-4 text-xs uppercase text-sky-500">
                 {removeBg.labels.supportedFormats}
               </p>
             </div>
