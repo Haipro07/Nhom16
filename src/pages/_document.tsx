@@ -17,24 +17,21 @@ class CustomDocument extends Document<DocumentProps> {
 
     return {
       ...initialProps,
-      locale: ctx.locale && ctx.locale !== "default" ? ctx.locale : "en",
+      locale: ctx.locale ?? "en",
     };
   }
 
   render() {
-    const locale =
-      this.props.locale && this.props.locale !== "default"
-        ? this.props.locale
-        : "en";
+    const locale = this.props.locale ?? "en";
 
     return (
       <Html lang={locale}>
         <Head>
           <meta name="theme-color" content="#0ea5e9" />
-          {/* <meta
+          <meta
             name="google-site-verification"
             content="SErbXlKnFHOxb659JXUzy3-vvwtMnxtYM0QJ5EKaSO4"
-          /> */}
+          />
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="apple-touch-icon" href="/favicon.svg" />
         </Head>
