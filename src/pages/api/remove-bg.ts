@@ -74,7 +74,7 @@ async function removeBackgroundWithService(
         Accept: resolvedOutputFormat,
         "X-Output-Format": resolvedOutputFormat,
       },
-      body: inputBuffer,
+      body: new Uint8Array(inputBuffer),
       signal: controller.signal,
     });
 

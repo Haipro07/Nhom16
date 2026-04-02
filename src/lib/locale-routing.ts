@@ -20,8 +20,9 @@ export function normalizePathname(pathname = "/") {
 export function stripLocaleFromPathname(pathname = "/") {
   const normalizedPathname = normalizePathname(pathname);
   const segments = normalizedPathname.split("/").filter(Boolean);
+  const firstSegment = segments[0] as string | undefined;
 
-  if (segments.length > 0 && ALL_LOCALE_PREFIXES.includes(segments[0])) {
+  if (firstSegment && ALL_LOCALE_PREFIXES.includes(firstSegment as IndexableLocale)) {
     return `/${segments.slice(1).join("/")}` || "/";
   }
 
