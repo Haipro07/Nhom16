@@ -15,7 +15,7 @@ export default function Home() {
 
   const toolCards = [
     {
-      href: "/ai-developer",
+      href: "/tool-developer",
       badge: t("home.developerBadge"),
       title: t("header.nav.developer"),
       description: t("home.developerDescription"),
@@ -50,6 +50,7 @@ export default function Home() {
         title={t("home.title")}
         description={t("home.description")}
         keywords={[
+          "free AI tools",
           "AI tool hub",
           "AI tools online",
           "online AI tools",
@@ -69,6 +70,7 @@ export default function Home() {
           "rsa decrypt online",
           "AI speech",
           "AI speech online",
+          "free AI speech",
           "AI prompt generator",
           "AI prompt generator online",
           "AI Gen Prompt",
@@ -77,6 +79,7 @@ export default function Home() {
           "prompt builder",
           "prompt builder online",
           "remove background online",
+          "free remove background",
           "remove bg online",
           "AI remove background",
           "background remover",
@@ -105,7 +108,7 @@ export default function Home() {
             "@type": "SoftwareApplication",
             name: t("header.nav.developer"),
             description: t("home.developerSeoDescription"),
-            url: getAbsoluteUrl(getLocalizedPathname("/ai-developer", locale)),
+            url: getAbsoluteUrl(getLocalizedPathname("/tool-developer", locale)),
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
             inLanguage: locale === "vi" ? "vi-VN" : "en",
@@ -212,7 +215,7 @@ export default function Home() {
                 position: 1,
                 name: t("header.nav.developer"),
                 item: getAbsoluteUrl(
-                  getLocalizedPathname("/ai-developer", locale),
+                  getLocalizedPathname("/tool-developer", locale),
                 ),
               },
               {
@@ -300,7 +303,7 @@ export default function Home() {
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/ai-developer"
+                  href="/tool-developer"
                   className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
                 >
                   {t("home.developerAction")}

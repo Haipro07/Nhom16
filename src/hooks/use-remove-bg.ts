@@ -61,9 +61,9 @@ export function getRemoveBgLabels(locale: string): RemoveBgLabels {
 
   if (isVietnamese) {
     return {
-      seoTitle: "X\u00f3a n\u1ec1n \u1ea3nh",
+      seoTitle: "X\u00f3a n\u1ec1n \u1ea3nh mi\u1ec5n ph\u00ed",
       seoDescription:
-        "C\u00f4ng c\u1ee5 x\u00f3a n\u1ec1n \u1ea3nh online, t\u00e1ch background nhanh v\u00e0 t\u1ea3i xu\u1ed1ng PNG ho\u1eb7c WEBP n\u1ec1n trong su\u1ed1t.",
+        "C\u00f4ng c\u1ee5 x\u00f3a n\u1ec1n \u1ea3nh online mi\u1ec5n ph\u00ed, t\u00e1ch background nhanh v\u00e0 t\u1ea3i xu\u1ed1ng PNG ho\u1eb7c WEBP n\u1ec1n trong su\u1ed1t.",
       seoKeywords: [
         "x\u00f3a n\u1ec1n",
         "x\u00f3a background",
@@ -74,6 +74,8 @@ export function getRemoveBgLabels(locale: string): RemoveBgLabels {
         "PNG trong su\u1ed1t",
         "WEBP trong su\u1ed1t",
         "background remover",
+        "free background remover",
+        "free remove background",
         "ch\u1ec9nh s\u1eeda \u1ea3nh AI",
       ],
       heroBadge: "RemoveBG",
@@ -126,14 +128,16 @@ export function getRemoveBgLabels(locale: string): RemoveBgLabels {
   }
 
   return {
-    seoTitle: "Remove Background",
+    seoTitle: "Free Remove Background",
     seoDescription:
-      "Remove image backgrounds online, erase photo backdrops fast, and download transparent PNG or WEBP results.",
+      "Free remove image backgrounds online, erase photo backdrops fast, and download transparent PNG or WEBP results.",
     seoKeywords: [
       "remove background",
       "remove background online",
       "photo background remover",
       "background remover",
+      "free background remover",
+      "free remove background",
       "erase background",
       "transparent PNG",
       "transparent WEBP",

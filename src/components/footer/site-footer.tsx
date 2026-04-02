@@ -10,7 +10,7 @@ export default function SiteFooter() {
     { href: "/", label: t("footer.home") },
     { href: "/ai-speech", label: t("footer.speech") },
     { href: "/ai-gen-prompt", label: normalizePromptLabel(t("footer.prompt")) },
-    { href: "/ai-developer", label: t("footer.developer") },
+    { href: "/tool-developer", label: t("footer.developer") },
     { href: "/remove-bg", label: t("footer.removeBg") },
   ];
 

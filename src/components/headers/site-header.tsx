@@ -41,7 +41,7 @@ export default function SiteHeader() {
   const navItems = useMemo(
     () => [
       { href: "/", label: t("header.nav.home") },
-      { href: "/ai-developer", label: t("header.nav.developer") },
+      { href: "/tool-developer", label: t("header.nav.developer") },
     ],
     [t]
   );

@@ -44,6 +44,7 @@ export default function SiteSeo({
   const canonicalPath = getLocalizedPathname(pathname, normalizedLocale);
   const canonicalUrl = getAbsoluteUrl(canonicalPath);
   const imageUrl = getAbsoluteUrl(imagePath);
+  const pageTitle = /\bfree\b/i.test(title) ? title : `${title} - Free`;
   const keywordContent = keywords
     ?.map((keyword) => keyword.trim())
     .filter(Boolean)
@@ -54,7 +55,7 @@ export default function SiteSeo({
 
   return (
     <Head>
-      <title>{`${title} | ${SITE_NAME}`}</title>
+      <title>{`${pageTitle} | ${SITE_NAME}`}</title>
       <meta name="description" content={description} />
       {keywordContent ? <meta name="keywords" content={keywordContent} /> : null}
       <meta
@@ -64,14 +65,14 @@ export default function SiteSeo({
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content={`${title} | ${SITE_NAME}`} />
+      <meta property="og:title" content={`${pageTitle} | ${SITE_NAME}`} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:locale" content={getLocaleCode(i18n.language)} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:image:alt" content={SITE_NAME} />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={`${title} | ${SITE_NAME}`} />
+      <meta name="twitter:title" content={`${pageTitle} | ${SITE_NAME}`} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
       {safeSchema ? (

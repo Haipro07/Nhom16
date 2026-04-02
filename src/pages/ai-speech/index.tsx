@@ -23,9 +23,12 @@ export default function AiSpeechPage() {
         title={speech.t("aiSpeech.title")}
         description={speech.t("aiSpeech.description")}
         keywords={[
+          "free AI speech",
           "AI speech",
           "text to speech",
+          "free text to speech",
           "AI voice generator",
+          "free voice generator",
           "speech generator",
           "Gemini TTS",
           "convert text to speech",

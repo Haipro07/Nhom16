@@ -61,11 +61,15 @@ export default function AiToolsPage() {
         title={t("aiTools.title")}
         description={t("aiTools.description")}
         keywords={[
+          "free AI tools",
           "AI tools",
           "AI tool hub",
           "AI speech",
+          "free AI speech",
           "AI prompt generator",
+          "free AI prompt generator",
           "AI remove background",
+          "free remove background",
           "text to speech",
           "remove background online",
           "prompt builder",

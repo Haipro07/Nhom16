@@ -18,8 +18,10 @@ export default function AiGenPromptPage() {
         title={t("aiPrompt.title")}
         description={t("aiPrompt.description")}
         keywords={[
+          "free AI prompt builder",
           "AI prompt builder",
           "AI prompt generator",
+          "free prompt generator",
           "prompt generator",
           "prompt engineer",
           "AI Gen Prompt",
