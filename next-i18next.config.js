@@ -3,8 +3,8 @@ const path = require("node:path");
 
 const nextI18NextConfig = {
   i18n: {
-    defaultLocale: "default",
-    locales: ["default", "en", "vi"],
+    defaultLocale: "en",
+    locales: ["en", "vi"],
     localeDetection: false,
   },
   defaultNS: "common",

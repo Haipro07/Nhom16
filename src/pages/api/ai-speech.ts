@@ -1,20 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import {
-  consumeUsage,
-  getPublicIp,
-  getUsage,
-} from "@/lib/server-side/ai-speech-usage";
-
 type ErrorResponse = {
   error: string;
-};
-
-type UsageResponse = {
-  date: string;
-  limit: number;
-  remaining: number;
-  used: number;
 };
 
 async function getUpstreamErrorMessage(response: Response) {
@@ -74,16 +61,10 @@ export const config = {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<ErrorResponse | UsageResponse | Buffer>,
+  res: NextApiResponse<ErrorResponse | Buffer>,
 ) {
-  const ip = getPublicIp(req);
-
-  if (req.method === "GET") {
-    return res.status(200).json(getUsage(ip));
-  }
-
   if (req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST");
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed." });
   }
 
@@ -100,23 +81,11 @@ export default async function handler(
   const apiKey =
     typeof customApiKey === "string" && customApiKey.trim()
       ? customApiKey.trim()
-      : process.env.GOOGLE_TTS_API_KEY;
+      : "";
 
   if (!apiKey) {
-    return res.status(500).json({ error: "Missing GOOGLE_TTS_API_KEY." });
-  }
-
-  const shouldEnforceUsage = !(
-    typeof customApiKey === "string" && customApiKey.trim()
-  );
-  const usage = shouldEnforceUsage
-    ? consumeUsage(ip, text.trim().length)
-    : getUsage(ip);
-
-  if (shouldEnforceUsage && !usage.allowed) {
-    return res.status(429).json({
-      error: "You have reached the daily limit of 1000 characters.",
-      ...usage,
+    return res.status(400).json({
+      error: "Gemini API key is required for AI Speech.",
     });
   }
 
@@ -174,9 +143,6 @@ export default async function handler(
 
     res.setHeader("Content-Type", "audio/wav");
     res.setHeader("Cache-Control", "no-store");
-    res.setHeader("X-Daily-Limit", String(usage.limit));
-    res.setHeader("X-Daily-Remaining", String(usage.remaining));
-    res.setHeader("X-Daily-Used", String(usage.used));
     return res.status(200).send(wavBuffer);
   } catch (error) {
     const message =

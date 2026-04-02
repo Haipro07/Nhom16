@@ -3,41 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 const PUBLIC_FILE = /\.(.*)$/;
 const SUPPORTED_LOCALES = new Set(["en", "vi"]);
 
-function getPreferredLocale(request: NextRequest) {
-  const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
-
-  if (cookieLocale && SUPPORTED_LOCALES.has(cookieLocale)) {
-    return cookieLocale;
-  }
-
-  const hostname = request.nextUrl.hostname.toLowerCase();
-  const isLocalhost =
-    hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
-
-  if (process.env.NODE_ENV === "development" && isLocalhost) {
-    return "vi";
-  }
-
-  const country =
-    request.headers.get("x-vercel-ip-country") ??
-    request.headers.get("cf-ipcountry") ??
-    request.headers.get("x-country-code");
-
-  if (country?.toUpperCase() === "VN") {
-    return "vi";
-  }
-
-  const acceptLanguage = request.headers.get("accept-language")?.toLowerCase();
-
-  if (acceptLanguage?.includes("vi")) {
-    return "vi";
-  }
-
-  return "en";
-}
-
 export function proxy(request: NextRequest) {
   const { nextUrl } = request;
+  const segments = nextUrl.pathname.split("/").filter(Boolean);
+  const firstSegment = segments[0];
 
   if (
     nextUrl.pathname.startsWith("/_next") ||
@@ -47,17 +16,18 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (nextUrl.locale !== "default") {
-    return NextResponse.next();
+  if (firstSegment && SUPPORTED_LOCALES.has(firstSegment)) {
+    const strippedPathname =
+      segments.length > 1 ? `/${segments.slice(1).join("/")}` : "/";
+    const redirectUrl = new URL(
+      `${strippedPathname}${nextUrl.search}`,
+      request.url
+    );
+
+    return NextResponse.redirect(redirectUrl);
   }
 
-  const locale = getPreferredLocale(request);
-  const redirectUrl = new URL(
-    `/${locale}${nextUrl.pathname}${nextUrl.search}`,
-    request.url
-  );
-
-  return NextResponse.redirect(redirectUrl);
+  return NextResponse.next();
 }
 
 export const config = {

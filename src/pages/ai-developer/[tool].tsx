@@ -1,4 +1,4 @@
-import type { GetStaticPaths, GetStaticProps } from "next";
+import type { GetServerSideProps } from "next";
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 
@@ -7,13 +7,12 @@ import { RsaKeyGeneratorStudio } from "@/components/ai-developer/rsa-key-generat
 import { RsaOperationStudio } from "@/components/ai-developer/rsa-operation-studio";
 import SiteSeo from "@/components/seo/site-seo";
 import {
-  AI_DEVELOPER_TOOL_SLUGS,
   type AiDeveloperToolSlug,
   getAiDeveloperInputLabel,
   getAiDeveloperOutputLabel,
   isAiDeveloperToolSlug,
 } from "@/lib/ai-developer-tools";
-import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
@@ -180,23 +179,9 @@ function getRsaFeatureList(
   }
 }
 
-export const getStaticPaths: GetStaticPaths = async ({ locales = [] }) => {
-  const paths = locales.flatMap((locale) =>
-    AI_DEVELOPER_TOOL_SLUGS.map((tool) => ({
-      params: { tool },
-      locale,
-    }))
-  );
-
-  return {
-    paths,
-    fallback: false,
-  };
-};
-
-export const getStaticProps: GetStaticProps<AiDeveloperToolPageProps> = async (
-  context
-) => {
+export const getServerSideProps: GetServerSideProps<
+  AiDeveloperToolPageProps
+> = async (context) => {
   const tool = context.params?.tool;
 
   if (typeof tool !== "string" || !isAiDeveloperToolSlug(tool)) {
@@ -205,12 +190,11 @@ export const getStaticProps: GetStaticProps<AiDeveloperToolPageProps> = async (
     };
   }
 
-  const translationProps = await getStaticTranslationProps(context);
+  const locale = context.locale === "vi" ? "vi" : "en";
 
   return {
-    ...translationProps,
     props: {
-      ...translationProps.props,
+      ...(await serverSideTranslations(locale, ["common"])),
       tool,
     },
   };

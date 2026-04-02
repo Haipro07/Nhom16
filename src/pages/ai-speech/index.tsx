@@ -55,7 +55,6 @@ export default function AiSpeechPage() {
             apiKeyUsageHint={speech.apiKeyUsageHint}
             apiKeyUsageStoredHint={speech.apiKeyUsageStoredHint}
             apiKeyStoredLabel={speech.apiKeyStoredLabel}
-            apiKeySystemLabel={speech.apiKeySystemLabel}
             browserAudioUnavailableDescription={
               speech.browserAudioUnavailableDescription
             }
@@ -65,10 +64,6 @@ export default function AiSpeechPage() {
             browserVoiceLabel={speech.browserVoiceLabel || speech.currentVoiceLabel}
             cooldownSeconds={speech.cooldownSeconds}
             errorMessage={speech.errorMessage}
-            dailyCharsLabel={speech.dailyCharsLabel}
-            dailyCharsNote={speech.dailyCharsNote}
-            dailyCharsUnit={speech.dailyCharsUnit}
-            dailyCharsRemaining={speech.dailyCharsRemaining}
             generateLabel={speech.generateLabel}
             handleAudioEnded={speech.handleAudioEnded}
             handleAudioPause={speech.handleAudioPause}
@@ -97,10 +92,7 @@ export default function AiSpeechPage() {
             textPlaceholder={speech.panel.textPlaceholder}
             voiceLabel={speech.panel.voiceLabel}
             voiceOptions={speech.voiceOptions}
-            isDailyLimitReached={speech.isDailyLimitReached}
-            isApiKeyReady={speech.isApiKeyReady}
             hasCustomApiKey={speech.hasCustomApiKey}
-            canUseSystemQuota={speech.canUseSystemQuota}
           />
 
           <AiSpeechOverview

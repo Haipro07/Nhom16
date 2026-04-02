@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "next-i18next/pages";
 import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
 
@@ -51,7 +51,6 @@ const VOICE_OPTIONS = [
   },
 ] as const;
 
-const DAILY_CHAR_LIMIT = 1000;
 const API_KEY_STORAGE_KEY = "ai_speech_api_key";
 
 type SpeechErrorDetails = {
@@ -191,8 +190,6 @@ export function useAiSpeech() {
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>(
     []
   );
-  const [dailyCharsRemaining, setDailyCharsRemaining] =
-    useState(DAILY_CHAR_LIMIT);
   const [storedApiKey, setStoredApiKey] = useState("");
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
@@ -249,10 +246,6 @@ export function useAiSpeech() {
       : selectedVoiceOption.hint;
 
   const hasCustomApiKey = globalHasCustomApiKey;
-  const canUseSystemQuota = !hasCustomApiKey;
-  const isDailyLimitReached = canUseSystemQuota
-    ? text.trim().length > dailyCharsRemaining
-    : false;
 
   const samplePrompts = useMemo(
     () => [
@@ -302,43 +295,6 @@ export function useAiSpeech() {
       }
     };
   }, []);
-
-  const refreshQuota = useCallback(async () => {
-    if (!canUseSystemQuota) {
-      setDailyCharsRemaining(DAILY_CHAR_LIMIT);
-      return;
-    }
-
-    try {
-      const response = await fetch("/api/ai-speech");
-
-      if (!response.ok) {
-        return;
-      }
-
-      const payload = (await response.json()) as {
-        limit?: number;
-        remaining?: number;
-        used?: number;
-      };
-
-      setDailyCharsRemaining(
-        typeof payload.remaining === "number"
-          ? payload.remaining
-          : DAILY_CHAR_LIMIT
-      );
-    } catch (error) {
-      console.error(error);
-    }
-  }, [canUseSystemQuota]);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      void refreshQuota();
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [refreshQuota]);
 
   useEffect(() => {
     if (cooldownSeconds <= 0) {
@@ -397,13 +353,11 @@ export function useAiSpeech() {
   const handleSaveApiKey = () => {
     persistApiKey(apiKeyInput.trim());
     setIsApiKeyModalOpen(false);
-    void refreshQuota();
   };
 
   const handleClearApiKey = () => {
     persistApiKey("");
     setIsApiKeyModalOpen(false);
-    void refreshQuota();
   };
 
   const playBrowserSpeech = (content: string) => {
@@ -452,22 +406,10 @@ export function useAiSpeech() {
 
   const handleGenerate = async () => {
     const trimmedText = text.trim();
-    const trimmedTextLength = trimmedText.length;
 
     if (!trimmedText) {
       setStatus("error");
       setErrorMessage(t("aiSpeech.emptyError"));
-      return;
-    }
-
-    if (canUseSystemQuota && trimmedTextLength > dailyCharsRemaining) {
-      setStatus("error");
-      setErrorMessage(
-        t("aiSpeech.dailyLimitExceeded", {
-          remaining: dailyCharsRemaining,
-          limit: DAILY_CHAR_LIMIT,
-        })
-      );
       return;
     }
 
@@ -476,6 +418,12 @@ export function useAiSpeech() {
       setErrorMessage(
         t("aiSpeech.cooldownError", { seconds: cooldownSeconds })
       );
+      return;
+    }
+
+    if (!hasCustomApiKey) {
+      setStatus("error");
+      setErrorMessage(t("aiSpeech.apiKeyRequiredError"));
       return;
     }
 
@@ -499,7 +447,7 @@ export function useAiSpeech() {
         trimmedText,
         selectedVoice,
         currentStyle,
-        hasCustomApiKey ? globalApiKey : null
+        globalApiKey
       );
       const nextAudioUrl = URL.createObjectURL(audioBlob);
 
@@ -512,9 +460,6 @@ export function useAiSpeech() {
       });
       setBrowserVoiceLabel("");
       setSpeechSource("ai");
-      if (canUseSystemQuota) {
-        void refreshQuota();
-      }
       setStatus("ready");
     } catch (error) {
       const rawMessage =
@@ -530,9 +475,6 @@ export function useAiSpeech() {
           setCooldownSeconds(parsedError.cooldownSeconds ?? 0);
           setNoticeMessage(t("aiSpeech.browserFallbackNotice"));
           setErrorMessage("");
-          if (canUseSystemQuota) {
-            void refreshQuota();
-          }
           setStatus("ready");
           return;
         } catch (browserError) {
@@ -618,7 +560,6 @@ export function useAiSpeech() {
     audioPlayerRef,
     audioUrl,
     apiKeyInput,
-    canUseSystemQuota,
     browserAudioUnavailableDescription: t(
       "aiSpeech.browserAudioUnavailableDescription"
     ),
@@ -631,10 +572,6 @@ export function useAiSpeech() {
     handleApiKeyModalOpen: handleOpenApiKeyModal,
     handleApiKeySave: handleSaveApiKey,
     handleApiKeyClear: handleClearApiKey,
-    dailyCharsLabel: t("aiSpeech.dailyCharsLabel"),
-    dailyCharsNote: t("aiSpeech.dailyCharsNote"),
-    dailyCharsUnit: t("aiSpeech.dailyCharsUnit"),
-    dailyCharsRemaining,
     hasCustomApiKey,
     currentStyleLabel,
     currentVoiceHint,
@@ -650,20 +587,21 @@ export function useAiSpeech() {
     loadingLabel: t("aiSpeech.preparing"),
     isApiKeyModalOpen,
     isApiKeyReady: globalIsApiKeyReady,
-    apiKeyLabel: t("aiSpeech.apiKeyLabel"),
-    apiKeyGuideTitle: t("aiSpeech.apiKeyGuideTitle"),
-    apiKeyGuideDescription: t("aiSpeech.apiKeyGuideDescription"),
-    apiKeyUsageHint: t("aiSpeech.apiKeyUsageHint"),
-    apiKeyUsageStoredHint: t("aiSpeech.apiKeyUsageStoredHint"),
-    apiKeyModalTitle: t("aiSpeech.apiKeyModalTitle"),
-    apiKeyModalDescription: t("aiSpeech.apiKeyModalDescription"),
-    apiKeyInputLabel: t("aiSpeech.apiKeyInputLabel"),
-    apiKeyInputPlaceholder: t("aiSpeech.apiKeyInputPlaceholder"),
-    apiKeySaveLabel: t("aiSpeech.apiKeySaveLabel"),
-    apiKeyClearLabel: t("aiSpeech.apiKeyClearLabel"),
-    apiKeyCancelLabel: t("aiSpeech.apiKeyCancelLabel"),
-    apiKeyStoredLabel: t("aiSpeech.apiKeyStoredLabel"),
-    apiKeySystemLabel: t("aiSpeech.apiKeySystemLabel"),
+    apiKeyLabel: "Gemini API key",
+    apiKeyGuideTitle: "Gemini API key required",
+    apiKeyGuideDescription:
+      "AI Speech only works after you save your own Gemini API key in the header.",
+    apiKeyUsageHint: "Save your own Gemini API key in the header to use AI Speech.",
+    apiKeyUsageStoredHint: "Your Gemini API key is stored in the browser.",
+    apiKeyModalTitle: "Your Gemini API key",
+    apiKeyModalDescription:
+      "Save your own Gemini API key so AI Speech can use it.",
+    apiKeyInputLabel: "Gemini API key",
+    apiKeyInputPlaceholder: "Paste your Gemini API key here",
+    apiKeySaveLabel: "Save key",
+    apiKeyClearLabel: "Remove key",
+    apiKeyCancelLabel: "Cancel",
+    apiKeyStoredLabel: "Gemini API key saved",
     noticeMessage,
     output: {
       outputHelper: t("aiSpeech.outputHelper"),
@@ -699,7 +637,6 @@ export function useAiSpeech() {
     },
     selectedStyle,
     selectedVoice,
-    isDailyLimitReached,
     setSelectedStyle,
     setSelectedVoice,
     setText,

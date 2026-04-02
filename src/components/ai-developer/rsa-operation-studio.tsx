@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 
@@ -84,10 +91,10 @@ export function RsaOperationStudio({ mode }: Props) {
   const [signature, setSignature] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const [inputEncoding, setInputEncoding] = useState<DataEncoding>(
-    mode === "rsa-decrypt" ? "base64" : "utf8"
+    mode === "rsa-decrypt" ? "base64" : "utf8",
   );
   const [outputEncoding, setOutputEncoding] = useState<DataEncoding>(
-    mode === "rsa-decrypt" ? "utf8" : "base64"
+    mode === "rsa-decrypt" ? "utf8" : "base64",
   );
   const [signatureEncoding, setSignatureEncoding] =
     useState<SignatureEncoding>("base64");
@@ -131,9 +138,12 @@ export function RsaOperationStudio({ mode }: Props) {
       signature,
       signatureAlgorithm,
       signatureEncoding,
-    ]
+    ],
   );
-  const canRun = Boolean(input.trim()) && Boolean(key.trim()) && (!isVerifyMode || Boolean(signature.trim()));
+  const canRun =
+    Boolean(input.trim()) &&
+    Boolean(key.trim()) &&
+    (!isVerifyMode || Boolean(signature.trim()));
   const outputEncodingOptions =
     isSignMode || isEncryptMode ? SIGNATURE_ENCODINGS : DATA_ENCODINGS;
 
@@ -205,7 +215,7 @@ export function RsaOperationStudio({ mode }: Props) {
         setError(
           nextError instanceof Error && nextError.message
             ? nextError.message
-            : t("aiDeveloper.rsaOperationError")
+            : t("aiDeveloper.rsaOperationError"),
         );
       }
     });
@@ -221,13 +231,15 @@ export function RsaOperationStudio({ mode }: Props) {
     }
 
     hasHydratedRef.current = true;
-    const stateParam = new URLSearchParams(window.location.search).get("state") ?? "";
+    const stateParam =
+      new URLSearchParams(window.location.search).get("state") ?? "";
 
     if (!stateParam) {
       return;
     }
 
-    const decodedState = decodeRsaShareState<RsaOperationShareState>(stateParam);
+    const decodedState =
+      decodeRsaShareState<RsaOperationShareState>(stateParam);
 
     if (!decodedState) {
       return;
@@ -245,7 +257,7 @@ export function RsaOperationStudio({ mode }: Props) {
     setAutoUpdate(
       decodedState.output || decodedState.verifyResult !== null
         ? false
-        : decodedState.autoUpdate
+        : decodedState.autoUpdate,
     );
     setOutput(decodedState.output);
     setVerifyResult(decodedState.verifyResult);
@@ -283,7 +295,7 @@ export function RsaOperationStudio({ mode }: Props) {
     window.history.replaceState(
       window.history.state,
       "",
-      `${url.pathname}${url.search}${url.hash}`
+      `${url.pathname}${url.search}${url.hash}`,
     );
   }, [
     autoUpdate,
@@ -356,7 +368,9 @@ export function RsaOperationStudio({ mode }: Props) {
             <div className="relative mt-2">
               <select
                 value={inputEncoding}
-                onChange={(event) => setInputEncoding(event.target.value as DataEncoding)}
+                onChange={(event) =>
+                  setInputEncoding(event.target.value as DataEncoding)
+                }
                 className="w-full cursor-pointer appearance-none rounded-[1.2rem] border border-emerald-100 bg-emerald-50 px-4 py-3 pr-14 text-sm text-zinc-950 outline-none transition-colors focus:border-emerald-300"
               >
                 {DATA_ENCODINGS.map((option) => (
@@ -408,7 +422,9 @@ export function RsaOperationStudio({ mode }: Props) {
                 <select
                   value={signatureAlgorithm}
                   onChange={(event) =>
-                    setSignatureAlgorithm(event.target.value as SignatureAlgorithm)
+                    setSignatureAlgorithm(
+                      event.target.value as SignatureAlgorithm,
+                    )
                   }
                   className="w-full cursor-pointer appearance-none rounded-[1.2rem] border border-emerald-100 bg-emerald-50 px-4 py-3 pr-14 text-sm text-zinc-950 outline-none transition-colors focus:border-emerald-300"
                 >
@@ -435,7 +451,7 @@ export function RsaOperationStudio({ mode }: Props) {
                   value={encryptionAlgorithm}
                   onChange={(event) =>
                     setEncryptionAlgorithm(
-                      event.target.value as EncryptionAlgorithm
+                      event.target.value as EncryptionAlgorithm,
                     )
                   }
                   className="w-full cursor-pointer appearance-none rounded-[1.2rem] border border-emerald-100 bg-emerald-50 px-4 py-3 pr-14 text-sm text-zinc-950 outline-none transition-colors focus:border-emerald-300"
@@ -462,7 +478,9 @@ export function RsaOperationStudio({ mode }: Props) {
                 <select
                   value={signatureEncoding}
                   onChange={(event) =>
-                    setSignatureEncoding(event.target.value as SignatureEncoding)
+                    setSignatureEncoding(
+                      event.target.value as SignatureEncoding,
+                    )
                   }
                   className="w-full cursor-pointer appearance-none rounded-[1.2rem] border border-emerald-100 bg-emerald-50 px-4 py-3 pr-14 text-sm text-zinc-950 outline-none transition-colors focus:border-emerald-300"
                 >
@@ -526,14 +544,16 @@ export function RsaOperationStudio({ mode }: Props) {
             disabled={!canRun || isPending}
             className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? t("aiDeveloper.rsaRunningLabel") : getActionLabel(mode, t)}
+            {isPending
+              ? t("aiDeveloper.rsaRunningLabel")
+              : getActionLabel(mode, t)}
           </button>
           <button
             type="button"
             onClick={() => {
               void copyShareLink();
             }}
-            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+            className="inline-flex ml-2 cursor-pointer items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
           >
             {t("aiDeveloper.copyLinkLabel")}
           </button>
@@ -614,7 +634,10 @@ function getModeTitle(mode: RsaOperationMode, t: (key: string) => string) {
   }
 }
 
-function getModeDescription(mode: RsaOperationMode, t: (key: string) => string) {
+function getModeDescription(
+  mode: RsaOperationMode,
+  t: (key: string) => string,
+) {
   switch (mode) {
     case "rsa-sign":
       return t("aiDeveloper.optionRsaSignDescription");
@@ -666,7 +689,10 @@ function getKeyLabel(mode: RsaOperationMode, t: (key: string) => string) {
   }
 }
 
-function getInputPlaceholder(mode: RsaOperationMode, t: (key: string) => string) {
+function getInputPlaceholder(
+  mode: RsaOperationMode,
+  t: (key: string) => string,
+) {
   switch (mode) {
     case "rsa-sign":
       return t("aiDeveloper.rsaMessagePlaceholder");
@@ -679,7 +705,10 @@ function getInputPlaceholder(mode: RsaOperationMode, t: (key: string) => string)
   }
 }
 
-function getOutputPlaceholder(mode: RsaOperationMode, t: (key: string) => string) {
+function getOutputPlaceholder(
+  mode: RsaOperationMode,
+  t: (key: string) => string,
+) {
   switch (mode) {
     case "rsa-sign":
       return t("aiDeveloper.rsaSignatureOutputPlaceholder");

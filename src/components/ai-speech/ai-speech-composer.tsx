@@ -8,6 +8,7 @@ import type {
   VoiceOption,
 } from "@/hooks/use-ai-speech";
 import { isStyleOptionId } from "@/hooks/use-ai-speech";
+import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
 
 type AiSpeechComposerProps = {
   audioPlayerRef: RefObject<HTMLAudioElement | null>;
@@ -16,7 +17,6 @@ type AiSpeechComposerProps = {
   apiKeyUsageHint: string;
   apiKeyUsageStoredHint: string;
   apiKeyStoredLabel: string;
-  apiKeySystemLabel: string;
   browserAudioUnavailableDescription: string;
   browserAudioUnavailableTitle: string;
   browserPlaybackDescription: string;
@@ -24,10 +24,6 @@ type AiSpeechComposerProps = {
   browserVoiceLabel: string;
   cooldownSeconds: number;
   errorMessage: string;
-  dailyCharsLabel: string;
-  dailyCharsNote: string;
-  dailyCharsUnit: string;
-  dailyCharsRemaining: number;
   handleAudioReady: () => void;
   handleAudioEnded: () => void;
   handleAudioPause: () => void;
@@ -56,10 +52,7 @@ type AiSpeechComposerProps = {
   voiceLabel: string;
   voiceOptions: VoiceOption[];
   generateLabel: string;
-  isDailyLimitReached: boolean;
-  isApiKeyReady: boolean;
   hasCustomApiKey: boolean;
-  canUseSystemQuota: boolean;
 };
 
 export function AiSpeechComposerCard({
@@ -69,7 +62,6 @@ export function AiSpeechComposerCard({
   apiKeyUsageHint,
   apiKeyUsageStoredHint,
   apiKeyStoredLabel,
-  apiKeySystemLabel,
   browserAudioUnavailableDescription,
   browserAudioUnavailableTitle,
   browserPlaybackDescription,
@@ -77,10 +69,6 @@ export function AiSpeechComposerCard({
   browserVoiceLabel,
   cooldownSeconds,
   errorMessage,
-  dailyCharsLabel,
-  dailyCharsNote,
-  dailyCharsUnit,
-  dailyCharsRemaining,
   handleAudioReady,
   handleAudioEnded,
   handleAudioPause,
@@ -109,11 +97,10 @@ export function AiSpeechComposerCard({
   voiceLabel,
   voiceOptions,
   generateLabel,
-  isDailyLimitReached,
-  isApiKeyReady,
   hasCustomApiKey,
-  canUseSystemQuota,
 }: AiSpeechComposerProps) {
+  const { handleApiKeyModalOpen } = useSiteApiKey();
+
   return (
     <div className="rounded-[2rem] border border-sky-100 bg-white p-5 shadow-[0_24px_80px_rgba(14,165,233,0.12)] backdrop-blur sm:p-7">
       <div className="rounded-[1.75rem] border border-sky-100 bg-white p-5 text-zinc-950 shadow-sm sm:p-6">
@@ -133,15 +120,13 @@ export function AiSpeechComposerCard({
               {apiKeyLabel}
             </p>
             <p className="mt-1 text-sm text-zinc-700">
-              {isApiKeyReady
-                ? hasCustomApiKey
-                  ? apiKeyStoredLabel
-                  : apiKeySystemLabel
-                : apiKeySystemLabel}
+              {hasCustomApiKey ? apiKeyStoredLabel : apiKeyUsageHint}
             </p>
-            <p className="mt-1 text-xs leading-6 text-zinc-600">
-              {hasCustomApiKey ? apiKeyUsageStoredHint : apiKeyUsageHint}
-            </p>
+            {hasCustomApiKey ? (
+              <p className="mt-1 text-xs leading-6 text-zinc-600">
+                {apiKeyUsageStoredHint}
+              </p>
+            ) : null}
           </div>
 
           <div>
@@ -159,30 +144,6 @@ export function AiSpeechComposerCard({
               className="w-full rounded-[1.4rem] border border-sky-100 bg-zinc-50 px-4 py-4 text-sm leading-7 text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-sky-400 focus:bg-white"
               placeholder={textPlaceholder}
             />
-            <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3">
-              <p className="text-xs uppercase text-sky-600">
-                {canUseSystemQuota ? dailyCharsLabel : apiKeyStoredLabel}
-              </p>
-              {canUseSystemQuota ? (
-                <>
-                  <p className="mt-1 text-sm font-medium text-zinc-900">
-                    {dailyCharsRemaining.toLocaleString()} {dailyCharsUnit}
-                  </p>
-                  <p className="mt-1 text-xs leading-6 text-zinc-600">
-                    {dailyCharsNote}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="mt-1 text-sm font-medium text-zinc-900">
-                    {apiKeyStoredLabel}
-                  </p>
-                  <p className="mt-1 text-xs leading-6 text-zinc-600">
-                    {apiKeySystemLabel}
-                  </p>
-                </>
-              )}
-            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -249,9 +210,7 @@ export function AiSpeechComposerCard({
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={
-                status === "loading" || cooldownSeconds > 0 || isDailyLimitReached
-              }
+              disabled={status === "loading" || cooldownSeconds > 0}
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {status === "loading" ? (
@@ -316,9 +275,18 @@ export function AiSpeechComposerCard({
           ) : null}
 
           {errorMessage ? (
-            <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {errorMessage}
-            </p>
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
+              <p className="text-sm text-red-700">{errorMessage}</p>
+              {!hasCustomApiKey ? (
+                <button
+                  type="button"
+                  onClick={handleApiKeyModalOpen}
+                  className="inline-flex cursor-pointer items-center rounded-full border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 hover:text-red-800"
+                >
+                  Set Key
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>

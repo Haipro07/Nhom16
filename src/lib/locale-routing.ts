@@ -2,7 +2,7 @@ export const INDEXABLE_LOCALES = ["en", "vi"] as const;
 
 export type IndexableLocale = (typeof INDEXABLE_LOCALES)[number];
 
-const ALL_LOCALE_PREFIXES = ["default", ...INDEXABLE_LOCALES];
+const ALL_LOCALE_PREFIXES = [...INDEXABLE_LOCALES];
 
 export const DEFAULT_INDEXABLE_LOCALE: IndexableLocale = "en";
 
@@ -28,18 +28,10 @@ export function stripLocaleFromPathname(pathname = "/") {
   return normalizedPathname;
 }
 
-export function getLocalizedPathname(
-  pathname = "/",
-  locale?: string
-) {
-  const normalizedLocale = normalizeLocale(locale);
+export function getLocalizedPathname(pathname = "/", _locale?: string) {
   const basePath = stripLocaleFromPathname(pathname);
 
-  if (basePath === "/") {
-    return `/${normalizedLocale}`;
-  }
-
-  return `/${normalizedLocale}${basePath}`;
+  return basePath || "/";
 }
 
 export function getLocaleAlternates(pathname = "/") {

@@ -30,9 +30,9 @@ const SUPPORTED_INPUT_MIME_TYPES = new Set([
   "image/jpg",
   "image/webp",
 ]);
-const REMBG_SERVICE_URL =
-  process.env.REMBG_SERVICE_URL?.trim() ||
-  "http://127.0.0.1:5001/remove-bg";
+const PY_SERVICE_BASE_URL =
+  process.env.PY_SERVICE_BASE_URL?.trim() || "http://127.0.0.1:5001";
+const REMBG_SERVICE_URL = `${PY_SERVICE_BASE_URL}/remove-bg`;
 
 export const config = {
   api: {

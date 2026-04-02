@@ -9,7 +9,7 @@ import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 
 export default function SiteHeader() {
   const router = useRouter();
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   const {
     apiKeyInput,
     hasCustomApiKey,
@@ -54,15 +54,9 @@ export default function SiteHeader() {
       return;
     }
 
-    const supportedLocales = ["en", "vi"];
-
     const normalizeHref = (url: string) => {
       const [rawPathname] = url.split("#");
-      const parts = rawPathname.split("/").filter(Boolean);
-      const pathname =
-        parts.length > 0 && supportedLocales.includes(parts[0])
-          ? `/${parts.slice(1).join("/")}` || "/"
-          : rawPathname || "/";
+      const pathname = rawPathname || "/";
 
       if (pathname === "/") {
         return pathname;
@@ -123,15 +117,16 @@ export default function SiteHeader() {
   const changeLanguage = (locale: "en" | "vi") => {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("ai_agent_locale", locale);
+      document.documentElement.lang = locale;
     }
 
     setLanguageOpen(false);
     setMobileMenuOpen(false);
-    void router.push(router.asPath, router.asPath, { locale });
+    void i18n.changeLanguage(locale);
   };
 
   const currentLocaleLabel =
-    router.locale === "vi" ? t("header.language.vi") : t("header.language.en");
+    i18n.language === "vi" ? t("header.language.vi") : t("header.language.en");
 
   const handleApiKeyGuideModalOpen = () => {
     setIsApiKeyGuideModalOpen(true);
@@ -424,7 +419,7 @@ export default function SiteHeader() {
                   aria-expanded={languageOpen}
                 >
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-sky-500 text-[10px] font-semibold text-white">
-                    {router.locale === "vi" ? "VI" : "EN"}
+                    {i18n.language === "vi" ? "VI" : "EN"}
                   </span>
                   <span className="hidden xl:inline">{currentLocaleLabel}</span>
                   <span className="text-sm leading-none text-sky-500">▾</span>
@@ -436,7 +431,7 @@ export default function SiteHeader() {
                       type="button"
                       onClick={() => changeLanguage("en")}
                       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-                        router.locale === "en"
+                        i18n.language === "en"
                           ? "bg-sky-50 text-sky-700"
                           : "text-zinc-600 hover:bg-sky-50 hover:text-sky-700"
                       }`}
@@ -450,7 +445,7 @@ export default function SiteHeader() {
                       type="button"
                       onClick={() => changeLanguage("vi")}
                       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-                        router.locale === "vi"
+                        i18n.language === "vi"
                           ? "bg-sky-50 text-sky-700"
                           : "text-zinc-600 hover:bg-sky-50 hover:text-sky-700"
                       }`}
@@ -548,7 +543,7 @@ export default function SiteHeader() {
                     type="button"
                     onClick={() => changeLanguage("en")}
                     className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                      router.locale === "en"
+                      i18n.language === "en"
                         ? "bg-sky-500 text-white"
                         : "bg-white text-zinc-700 hover:bg-sky-50 hover:text-sky-700"
                     }`}
@@ -562,7 +557,7 @@ export default function SiteHeader() {
                     type="button"
                     onClick={() => changeLanguage("vi")}
                     className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                      router.locale === "vi"
+                      i18n.language === "vi"
                         ? "bg-sky-500 text-white"
                         : "bg-white text-zinc-700 hover:bg-sky-50 hover:text-sky-700"
                     }`}

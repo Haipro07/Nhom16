@@ -9,7 +9,8 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint",
-        "rembg:service": "python services/rembg_service/app.py"
+        "rembg:service": "python services/rembg_service/app.py",
+        "edge-tts:service": "python services/rembg_service/app.py"
     },
     "dependencies": {
         "@imgly/background-removal-node": "^1.4.5",

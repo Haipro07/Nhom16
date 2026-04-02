@@ -4,8 +4,7 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 export async function getStaticTranslationProps(
   context: GetStaticPropsContext
 ) {
-  const locale =
-    context.locale && context.locale !== "default" ? context.locale : "en";
+  const locale = context.locale === "vi" ? "vi" : "en";
 
   return {
     props: {

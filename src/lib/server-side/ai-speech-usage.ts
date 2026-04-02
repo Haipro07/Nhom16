@@ -1,12 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
-
-import Database from "better-sqlite3";
 import type { NextApiRequest } from "next";
 
+import { getDatabase } from "@/lib/server-side/sqlite";
+
 export const DAILY_CHAR_LIMIT = 1000;
-const DB_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DB_DIR, "ai-speech.sqlite");
 
 type UsageRow = {
   used_chars: number;
@@ -21,31 +17,8 @@ export type AiSpeechUsage = {
   allowed?: boolean;
 };
 
-let database: Database.Database | null = null;
-
 function getUtcDateKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
-}
-
-function getDatabase() {
-  if (!database) {
-    fs.mkdirSync(DB_DIR, { recursive: true });
-
-    database = new Database(DB_PATH);
-    database.pragma("journal_mode = WAL");
-    database.exec(`
-      CREATE TABLE IF NOT EXISTS ai_speech_usage (
-        ip TEXT NOT NULL,
-        usage_date TEXT NOT NULL,
-        used_chars INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (ip, usage_date)
-      );
-    `);
-  }
-
-  return database;
 }
 
 export function getPublicIp(req: NextApiRequest) {

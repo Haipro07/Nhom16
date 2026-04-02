@@ -1,31 +1,9 @@
-import Document, {
-  Head,
-  Html,
-  Main,
-  NextScript,
-  type DocumentContext,
-  type DocumentInitialProps,
-} from "next/document";
+import Document, { Head, Html, Main, NextScript } from "next/document";
 
-type DocumentProps = DocumentInitialProps & {
-  locale: string;
-};
-
-class CustomDocument extends Document<DocumentProps> {
-  static async getInitialProps(ctx: DocumentContext): Promise<DocumentProps> {
-    const initialProps = await Document.getInitialProps(ctx);
-
-    return {
-      ...initialProps,
-      locale: ctx.locale ?? "en",
-    };
-  }
-
+class CustomDocument extends Document {
   render() {
-    const locale = this.props.locale ?? "en";
-
     return (
-      <Html lang={locale}>
+      <Html lang="en">
         <Head>
           <meta name="theme-color" content="#0ea5e9" />
           <meta
