@@ -108,7 +108,9 @@ export default function Home() {
             "@type": "SoftwareApplication",
             name: t("header.nav.developer"),
             description: t("home.developerSeoDescription"),
-            url: getAbsoluteUrl(getLocalizedPathname("/tool-developer", locale)),
+            url: getAbsoluteUrl(
+              getLocalizedPathname("/tool-developer", locale),
+            ),
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
             inLanguage: locale === "vi" ? "vi-VN" : "en",
@@ -288,8 +290,8 @@ export default function Home() {
                     </span>
                   </div>
                 </div>
-                <h1 className="max-w-4xl text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl lg:text-6xl">
-                  {t("home.title")}
+                <h1 className="max-w-4xl text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-3xl lg:text-4xl">
+                  {t("home.heroH1")}
                 </h1>
                 <p className="max-w-2xl text-base leading-8 text-zinc-600 sm:text-lg">
                   {t("home.description")}

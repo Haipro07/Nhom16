@@ -20,6 +20,7 @@
         "badge": "Choose a feature and use it directly",
         "title": "Free AI tool hub for running the feature you need right away.",
         "description": "This free website is a working app where users enter the site, choose a function, and use that function immediately. Start from Home, then open free AI Speech or free AI Gen Promt depending on your task.",
+        "heroH1": "Free AI tools for developer tasks, AI Speech, AI Gen Prompt, and Remove Background.",
         "apiKeyNotice": "Add your personal Gemini API key in the header to unlock all free features.",
         "ctaSpeech": "Use AI Speech",
         "ctaPrompt": "Use AI Gen Promt",
