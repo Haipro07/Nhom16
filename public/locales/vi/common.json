@@ -4,6 +4,7 @@
         "brandBottom": "AI Agent",
         "nav": {
             "home": "Trang chủ",
+            "aiTools": "Tool AI",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
             "developer": "Tools Developer",
@@ -53,6 +54,15 @@
         "developerFeatureRsa": "Công cụ RSA key, ký, xác minh, mã hóa, giải mã",
         "developerDescription": "Các công cụ online cho developer để tạo giá trị mặc định từ JSON và TypeScript, chuyển đổi JSON và YAML, format dữ liệu có cấu trúc, và xử lý RSA key, ký, xác minh, mã hóa, giải mã ngay trong trình duyệt.",
         "developerAction": "Mở Tools Developer"
+    },
+    "aiTools": {
+        "badge": "Tool AI",
+        "toolsLabel": "Chức năng AI",
+        "title": "Một nơi để mở nhanh các chức năng AI bạn đang dùng.",
+        "description": "Trang này gom các chức năng AI chính của app để bạn chọn nhanh AI Speech, AI Gen Promt hoặc AI Xóa nền trong cùng một nơi.",
+        "noticeTitle": "Dùng nhanh:",
+        "noticeDescription": "Chọn đúng chức năng AI, nhập dữ liệu và xử lý ngay trong trình duyệt mà không phải quay lại trang chủ.",
+        "startLabel": "Bắt đầu"
     },
     "aiDeveloper": {
   "badge": "Tools Developer",

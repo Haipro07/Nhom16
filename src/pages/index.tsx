@@ -10,9 +10,8 @@ import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
 
 export default function Home() {
   const { t, i18n } = useTranslation("common");
-  const localizedHomeUrl = getAbsoluteUrl(
-    getLocalizedPathname("/", normalizeLocale(i18n.language))
-  );
+  const locale = normalizeLocale(i18n.language);
+  const localizedHomeUrl = getAbsoluteUrl(getLocalizedPathname("/", locale));
 
   const toolCards = [
     {
@@ -24,28 +23,12 @@ export default function Home() {
       action: t("home.developerAction"),
     },
     {
-      href: "/ai-speech",
-      badge: t("home.speechBadge"),
-      title: t("header.nav.speech"),
-      description: t("home.speechDescription"),
-      accent: "from-cyan-500/20 via-sky-300/10 to-white",
-      action: t("home.speechAction"),
-    },
-    {
-      href: "/ai-gen-prompt",
-      badge: t("home.promptBadge"),
-      title: normalizePromptLabel(t("header.nav.prompt")),
-      description: t("home.promptDescription"),
-      accent: "from-blue-500/20 via-sky-300/10 to-white",
-      action: normalizePromptLabel(t("home.promptAction")),
-    },
-    {
-      href: "/remove-bg",
-      badge: t("home.removeBgBadge"),
-      title: t("header.nav.removeBg"),
-      description: t("home.removeBgDescription"),
-      accent: "from-amber-500/20 via-orange-300/10 to-white",
-      action: t("home.removeBgAction"),
+      href: "/ai-tools",
+      badge: t("aiTools.badge"),
+      title: t("header.nav.aiTools"),
+      description: t("aiTools.description"),
+      accent: "from-sky-500/20 via-cyan-300/10 to-white",
+      action: t("aiTools.startLabel"),
     },
   ];
 
@@ -68,8 +51,11 @@ export default function Home() {
         description={t("home.description")}
         keywords={[
           "AI tool hub",
+          "AI tools online",
+          "online AI tools",
           "tools developer",
           "developer tools online",
+          "verify signature online",
           "json to yaml online",
           "yaml to json online",
           "json formatter online",
@@ -82,16 +68,28 @@ export default function Home() {
           "rsa encrypt online",
           "rsa decrypt online",
           "AI speech",
+          "AI speech online",
           "AI prompt generator",
+          "AI prompt generator online",
           "AI Gen Prompt",
           "text to speech",
+          "text to speech online",
           "prompt builder",
+          "prompt builder online",
+          "remove background online",
+          "remove bg online",
+          "AI remove background",
+          "background remover",
+          "transparent PNG",
+          "transparent webp",
           "công cụ developer online",
           "công cụ json online",
           "công cụ rsa online",
           "công cụ AI",
           "chuyển văn bản thành giọng nói",
           "tạo prompt AI",
+          "xóa nền online",
+          "tách nền ảnh",
         ]}
         schema={[
           {
@@ -100,19 +98,17 @@ export default function Home() {
             name: SITE_NAME,
             url: localizedHomeUrl,
             description: t("home.description"),
-            inLanguage: normalizeLocale(i18n.language) === "vi" ? "vi-VN" : "en",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
           },
           {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             name: t("header.nav.developer"),
             description: t("home.developerSeoDescription"),
-            url: getAbsoluteUrl(
-              getLocalizedPathname("/ai-developer", normalizeLocale(i18n.language))
-            ),
+            url: getAbsoluteUrl(getLocalizedPathname("/ai-developer", locale)),
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
-            inLanguage: normalizeLocale(i18n.language) === "vi" ? "vi-VN" : "en",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
             offers: {
               "@type": "Offer",
               price: "0",
@@ -122,6 +118,133 @@ export default function Home() {
               t("home.developerFeatureJson"),
               t("home.developerFeatureTypescript"),
               t("home.developerFeatureRsa"),
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: t("header.nav.aiTools"),
+            description: t("aiTools.description"),
+            url: getAbsoluteUrl(getLocalizedPathname("/ai-tools", locale)),
+            applicationCategory: "UtilitiesApplication",
+            operatingSystem: "Web",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              t("header.nav.speech"),
+              normalizePromptLabel(t("header.nav.prompt")),
+              t("header.nav.removeBg"),
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: t("header.nav.speech"),
+            description: t("home.speechDescription"),
+            url: getAbsoluteUrl(getLocalizedPathname("/ai-speech", locale)),
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "Text to speech",
+              "Voice selection",
+              "Reading style selection",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: normalizePromptLabel(t("header.nav.prompt")),
+            description: t("home.promptDescription"),
+            url: getAbsoluteUrl(getLocalizedPathname("/ai-gen-prompt", locale)),
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "AI prompt builder",
+              "Prompt presets",
+              "Prompt review workflow",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: t("header.nav.removeBg"),
+            description: t("home.removeBgDescription"),
+            url: getAbsoluteUrl(getLocalizedPathname("/remove-bg", locale)),
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web",
+            inLanguage: locale === "vi" ? "vi-VN" : "en",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "Remove image background online",
+              "Transparent PNG export",
+              "Transparent WEBP export",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "Website feature list",
+            itemListOrder: "https://schema.org/ItemListOrderAscending",
+            numberOfItems: 5,
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: t("header.nav.developer"),
+                item: getAbsoluteUrl(
+                  getLocalizedPathname("/ai-developer", locale),
+                ),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: t("header.nav.aiTools"),
+                item: getAbsoluteUrl(getLocalizedPathname("/ai-tools", locale)),
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: t("header.nav.speech"),
+                item: getAbsoluteUrl(
+                  getLocalizedPathname("/ai-speech", locale),
+                ),
+              },
+              {
+                "@type": "ListItem",
+                position: 4,
+                name: normalizePromptLabel(t("header.nav.prompt")),
+                item: getAbsoluteUrl(
+                  getLocalizedPathname("/ai-gen-prompt", locale),
+                ),
+              },
+              {
+                "@type": "ListItem",
+                position: 5,
+                name: t("header.nav.removeBg"),
+                item: getAbsoluteUrl(
+                  getLocalizedPathname("/remove-bg", locale),
+                ),
+              },
             ],
           },
         ]}
@@ -169,7 +292,9 @@ export default function Home() {
                   {t("home.description")}
                 </p>
                 <div className="inline-flex max-w-2xl rounded-3xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm leading-7 text-amber-900 shadow-sm">
-                  <span className="font-semibold">{t("home.apiKeyNotice")}</span>
+                  <span className="font-semibold">
+                    {t("home.apiKeyNotice")}
+                  </span>
                 </div>
               </div>
 
@@ -181,20 +306,14 @@ export default function Home() {
                   {t("home.developerAction")}
                 </Link>
                 <Link
-                  href="/ai-speech"
+                  href="/ai-tools"
                   className="inline-flex items-center justify-center rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-200 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-600"
                 >
-                  {t("home.ctaSpeech")}
-                </Link>
-                <Link
-                  href="/ai-gen-prompt"
-                  className="inline-flex items-center justify-center rounded-full border border-sky-200 bg-white/85 px-6 py-3 text-sm font-semibold text-sky-700 transition-colors duration-200 hover:bg-sky-50"
-                >
-                  {normalizePromptLabel(t("home.ctaPrompt"))}
+                  {t("header.nav.aiTools")}
                 </Link>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              {/* <div className="grid gap-3 sm:grid-cols-3">
                 {quickInfo.map((item) => (
                   <div
                     key={item.label}
@@ -206,7 +325,7 @@ export default function Home() {
                     <p className="mt-1 text-sm text-zinc-500">{item.label}</p>
                   </div>
                 ))}
-              </div>
+              </div> */}
             </div>
 
             <div className="relative">
@@ -222,9 +341,6 @@ export default function Home() {
                       <h2 className="mt-2 text-2xl font-semibold uppercase">
                         {t("home.appFlowTitle")}
                       </h2>
-                    </div>
-                    <div className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-sky-100">
-                      {t("home.appFlowMode")}
                     </div>
                   </div>
 

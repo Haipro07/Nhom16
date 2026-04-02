@@ -54,6 +54,7 @@ export function getLocaleAlternates(pathname = "/") {
 
 export const INDEXABLE_ROUTE_PATHS = [
   "/",
+  "/ai-tools",
   "/ai-speech",
   "/ai-gen-prompt",
   "/ai-developer",

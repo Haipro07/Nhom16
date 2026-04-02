@@ -1,5 +1,4 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { removeBackground } from "@imgly/background-removal-node";
 
 import {
   consumeRemoveBgUsage,
@@ -31,6 +30,9 @@ const SUPPORTED_INPUT_MIME_TYPES = new Set([
   "image/jpg",
   "image/webp",
 ]);
+const REMBG_SERVICE_URL =
+  process.env.REMBG_SERVICE_URL?.trim() ||
+  "http://127.0.0.1:5001/remove-bg";
 
 export const config = {
   api: {
@@ -54,6 +56,45 @@ function extractBase64(input: string): { base64: string; mimeType?: string } {
   }
 
   return { base64: trimmed };
+}
+
+async function removeBackgroundWithService(
+  inputBuffer: Buffer,
+  normalizedInputMimeType: string,
+  resolvedOutputFormat: "image/png" | "image/webp",
+) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60_000);
+
+  try {
+    const response = await fetch(REMBG_SERVICE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": normalizedInputMimeType,
+        Accept: resolvedOutputFormat,
+        "X-Output-Format": resolvedOutputFormat,
+      },
+      body: inputBuffer,
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+
+      throw new Error(message || "rembg service request failed.");
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    const contentType =
+      response.headers.get("Content-Type") || resolvedOutputFormat;
+
+    return {
+      buffer: Buffer.from(arrayBuffer),
+      contentType,
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export default async function handler(
@@ -109,29 +150,26 @@ export default async function handler(
     }
 
     const inputBuffer = Buffer.from(base64, "base64");
-    const inputBlob = new Blob([inputBuffer], {
-      type: normalizedInputMimeType,
-    });
-    const blob = await removeBackground(inputBlob, {
-      model: "small",
-      output: {
-        format: resolvedOutputFormat,
-      },
-    });
-    const buffer = Buffer.from(await blob.arrayBuffer());
+    const { buffer, contentType } = await removeBackgroundWithService(
+      inputBuffer,
+      normalizedInputMimeType,
+      resolvedOutputFormat,
+    );
 
-    res.setHeader("Content-Type", resolvedOutputFormat);
+    res.setHeader("Content-Type", contentType);
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Daily-Limit", String(usage.limit));
     res.setHeader("X-Daily-Remaining", String(usage.remaining));
     res.setHeader("X-Daily-Used", String(usage.used));
     res.setHeader("X-Input-Mime-Type", normalizedInputMimeType);
-    res.setHeader("X-Output-Mime-Type", resolvedOutputFormat);
+    res.setHeader("X-Output-Mime-Type", contentType);
     return res.status(200).send(buffer);
   } catch (error) {
     console.error(error);
     const message =
-      error instanceof Error ? error.message : "Failed to remove background.";
+      error instanceof Error
+        ? error.message
+        : "Failed to remove background via rembg service.";
 
     return res.status(500).json({ error: message });
   }

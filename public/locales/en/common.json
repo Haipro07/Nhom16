@@ -4,6 +4,7 @@
         "brandBottom": "AI Agent",
         "nav": {
             "home": "Home",
+            "aiTools": "Tool AI",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
             "developer": "Tools Developer",
@@ -53,6 +54,15 @@
         "developerFeatureRsa": "RSA key, sign, verify, encrypt, decrypt tools",
         "developerDescription": "Online developer tools for generating default values from JSON and TypeScript, converting JSON and YAML, formatting structured data, and handling RSA keys, signing, verification, encryption, and decryption directly in your browser.",
         "developerAction": "Open Tools Developer"
+    },
+    "aiTools": {
+        "badge": "Tool AI",
+        "toolsLabel": "AI Functions",
+        "title": "One place to open the AI features you use most.",
+        "description": "This page groups the main AI features of the app so you can quickly choose AI Speech, AI Gen Promt, or AI Remove BG in one place.",
+        "noticeTitle": "Quick flow:",
+        "noticeDescription": "Pick the right AI function, enter your data, and run it directly in the browser without going back to the home page.",
+        "startLabel": "Start"
     },
     "aiDeveloper": {
   "badge": "Tools Developer",
