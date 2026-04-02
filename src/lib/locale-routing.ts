@@ -53,7 +53,7 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/tool-developer",
   "/tool-developer/json-to-ts",
   "/tool-developer/ts-to-default-value",
-  "/tool-developer/json-to-default-value",
+  "/tool-developer/json-to-string",
   "/tool-developer/json-to-yaml",
   "/tool-developer/yaml-to-json",
   "/tool-developer/format-json",

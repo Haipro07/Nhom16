@@ -1,7 +1,7 @@
 export const AI_DEVELOPER_TOOL_SLUGS = [
   "json-to-ts",
   "ts-to-default-value",
-  "json-to-default-value",
+  "json-to-string",
   "json-to-yaml",
   "yaml-to-json",
   "format-json",
@@ -50,8 +50,8 @@ export function getAiDeveloperOutputLabel(slug: AiDeveloperToolSlug) {
       return "TypeScript";
     case "ts-to-default-value":
       return "Default Value";
-    case "json-to-default-value":
-      return "Default Value";
+    case "json-to-string":
+      return "String";
     case "json-to-yaml":
       return "YAML";
     case "yaml-to-json":

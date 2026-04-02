@@ -95,9 +95,9 @@ export default function ToolDeveloperPage() {
           "typescript to default value online",
           "default value generator from typescript",
           "typescript default value generator",
-          "json to default value online",
-          "default value generator from json",
-          "json default value generator",
+          "json to string online",
+          "json stringify online",
+          "convert json to string",
           "json to yaml online",
           "yaml to json online",
           "json formatter online",
@@ -277,10 +277,10 @@ function getToolContent(
         title: t("aiDeveloper.optionTsToDefaultValueTitle"),
         description: t("aiDeveloper.optionTsToDefaultValueDescription"),
       };
-    case "json-to-default-value":
+    case "json-to-string":
       return {
-        title: t("aiDeveloper.optionJsonToDefaultValueTitle"),
-        description: t("aiDeveloper.optionJsonToDefaultValueDescription"),
+        title: t("aiDeveloper.optionJsonToStringTitle"),
+        description: t("aiDeveloper.optionJsonToStringDescription"),
       };
     case "json-to-yaml":
       return {

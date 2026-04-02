@@ -276,42 +276,14 @@ async function transformTypescriptToDefaultValue(value: string) {
   return JSON.stringify(buildFromDeclaration(rootDeclaration), null, 2);
 }
 
-function buildDefaultValue(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return [];
-  }
-
-  if (value === null) {
-    return null;
-  }
-
-  switch (typeof value) {
-    case "string":
-      return "";
-    case "number":
-      return 0;
-    case "boolean":
-      return false;
-    case "object":
-      return Object.fromEntries(
-        Object.entries(value).map(([key, nestedValue]) => [
-          key,
-          buildDefaultValue(nestedValue),
-        ])
-      );
-    default:
-      return null;
-  }
-}
-
 async function transformValue(slug: AiDeveloperToolSlug, value: string) {
   switch (slug) {
     case "json-to-ts":
       return transformJsonToTypescript(value);
     case "ts-to-default-value":
       return transformTypescriptToDefaultValue(value);
-    case "json-to-default-value":
-      return JSON.stringify(buildDefaultValue(JSON.parse(value)), null, 2);
+    case "json-to-string":
+      return JSON.stringify(JSON.parse(value));
     case "json-to-yaml":
       return stringifyYaml(JSON.parse(value));
     case "yaml-to-json":

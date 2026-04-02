@@ -9,6 +9,15 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     };
   }
 
+  if (tool === "json-to-default-value") {
+    return {
+      redirect: {
+        destination: "/tool-developer/json-to-string",
+        permanent: true,
+      },
+    };
+  }
+
   return {
     redirect: {
       destination: `/tool-developer/${tool}`,

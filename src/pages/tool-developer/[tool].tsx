@@ -218,8 +218,8 @@ function getToolTitle(slug: AiDeveloperToolSlug, t: (key: string) => string) {
       return t("aiDeveloper.optionRsaDecryptTitle");
     case "ts-to-default-value":
       return t("aiDeveloper.optionTsToDefaultValueTitle");
-    case "json-to-default-value":
-      return t("aiDeveloper.optionJsonToDefaultValueTitle");
+    case "json-to-string":
+      return t("aiDeveloper.optionJsonToStringTitle");
     case "json-to-yaml":
       return t("aiDeveloper.optionJsonToYamlTitle");
     case "yaml-to-json":
@@ -250,8 +250,8 @@ function getToolDescription(
       return t("aiDeveloper.optionRsaDecryptDescription");
     case "ts-to-default-value":
       return t("aiDeveloper.optionTsToDefaultValueDescription");
-    case "json-to-default-value":
-      return t("aiDeveloper.optionJsonToDefaultValueDescription");
+    case "json-to-string":
+      return t("aiDeveloper.optionJsonToStringDescription");
     case "json-to-yaml":
       return t("aiDeveloper.optionJsonToYamlDescription");
     case "yaml-to-json":
@@ -328,16 +328,15 @@ function getToolKeywords(slug: AiDeveloperToolSlug) {
         "typescript sang giÃ¡ trá»‹ máº·c Ä‘á»‹nh",
         "tao default value tu typescript",
       ];
-    case "json-to-default-value":
+    case "json-to-string":
       return [
-        "json to default value",
-        "json to default value online",
-        "default value generator from json",
-        "json default value generator",
-        "json default object",
-        "json sang gia tri mac dinh",
-        "json sang giÃ¡ trá»‹ máº·c Ä‘á»‹nh",
-        "tao default value tu json",
+        "json to string",
+        "json to string online",
+        "json stringify",
+        "json stringify online",
+        "convert json to string",
+        "json sang string",
+        "chuyÃ¡Â»Æ’n json sang string",
       ];
     case "json-to-yaml":
       return [
