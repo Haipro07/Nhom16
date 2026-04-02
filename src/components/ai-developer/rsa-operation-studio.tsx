@@ -6,6 +6,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 
@@ -43,6 +44,18 @@ type OperationResponse = {
   error?: string;
 };
 
+type SavedRsaDecryptPreset = {
+  id: string;
+  name: string;
+  input: string;
+  key: string;
+  passphrase: string;
+  inputEncoding: DataEncoding;
+  outputEncoding: DataEncoding;
+  encryptionAlgorithm: EncryptionAlgorithm;
+  savedAt: string;
+};
+
 const DATA_ENCODINGS: DataEncoding[] = ["utf8", "hex", "base64"];
 const SIGNATURE_ENCODINGS: SignatureEncoding[] = ["base64", "hex"];
 const SIGNATURE_ALGORITHMS: SignatureAlgorithm[] = [
@@ -62,6 +75,7 @@ const ENCRYPTION_ALGORITHMS: EncryptionAlgorithm[] = [
   "oaep-sha384",
   "oaep-sha512",
 ];
+const RSA_DECRYPT_PRESETS_STORAGE_KEY = "ai_agent_rsa_decrypt_presets";
 
 type Props = {
   mode: RsaOperationMode;
@@ -107,6 +121,11 @@ export function RsaOperationStudio({ mode }: Props) {
   const [verifyResult, setVerifyResult] = useState<null | boolean>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [savedPresets, setSavedPresets] = useState<SavedRsaDecryptPreset[]>([]);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [presetName, setPresetName] = useState("");
+  const [selectedPresetId, setSelectedPresetId] = useState("");
+  const [saveModalError, setSaveModalError] = useState("");
   const [isPending, startTransition] = useTransition();
   const hasHydratedRef = useRef(false);
   const skipAutoRunRef = useRef(false);
@@ -146,6 +165,10 @@ export function RsaOperationStudio({ mode }: Props) {
     (!isVerifyMode || Boolean(signature.trim()));
   const outputEncodingOptions =
     isSignMode || isEncryptMode ? SIGNATURE_ENCODINGS : DATA_ENCODINGS;
+  const currentDecryptPreset = useMemo(
+    () => savedPresets.find((preset) => preset.id === selectedPresetId) ?? null,
+    [savedPresets, selectedPresetId],
+  );
 
   const showNotice = (message: string) => {
     setNotice(message);
@@ -161,6 +184,118 @@ export function RsaOperationStudio({ mode }: Props) {
     } catch {
       setNotice("");
     }
+  };
+
+  const persistSavedPresets = (nextPresets: SavedRsaDecryptPreset[]) => {
+    setSavedPresets(nextPresets);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(
+        RSA_DECRYPT_PRESETS_STORAGE_KEY,
+        JSON.stringify(nextPresets),
+      );
+    }
+  };
+
+  const applySavedPreset = (preset: SavedRsaDecryptPreset) => {
+    setInput(preset.input);
+    setKey(preset.key);
+    setPassphrase(preset.passphrase);
+    setInputEncoding(preset.inputEncoding);
+    setOutputEncoding(preset.outputEncoding);
+    setEncryptionAlgorithm(preset.encryptionAlgorithm);
+    setPresetName(preset.name);
+    setSelectedPresetId(preset.id);
+    setSaveModalError("");
+  };
+
+  const handleOpenSaveModal = () => {
+    if (!isDecryptMode) {
+      return;
+    }
+
+    setPresetName(currentDecryptPreset?.name ?? "");
+    setSelectedPresetId("");
+    setSaveModalError("");
+    setIsSaveModalOpen(true);
+  };
+
+  const handleCloseSaveModal = () => {
+    setIsSaveModalOpen(false);
+    setSaveModalError("");
+  };
+
+  const handlePresetSelection = (presetId: string) => {
+    setSelectedPresetId(presetId);
+
+    if (!presetId) {
+      setPresetName("");
+      setSaveModalError("");
+      return;
+    }
+
+    const preset = savedPresets.find((item) => item.id === presetId);
+
+    if (preset) {
+      applySavedPreset(preset);
+    }
+  };
+
+  const handleDeletePreset = () => {
+    if (!selectedPresetId) {
+      return;
+    }
+
+    const nextPresets = savedPresets.filter(
+      (preset) => preset.id !== selectedPresetId,
+    );
+    persistSavedPresets(nextPresets);
+
+    const nextPreset = nextPresets[0] ?? null;
+
+    if (nextPreset) {
+      applySavedPreset(nextPreset);
+      setSelectedPresetId(nextPreset.id);
+    } else {
+      setSelectedPresetId("");
+      setPresetName("");
+    }
+
+    setSaveModalError("");
+    showNotice(t("aiDeveloper.rsaDecryptDeleteSuccessLabel"));
+  };
+
+  const handleSavePreset = () => {
+    if (!isDecryptMode) {
+      return;
+    }
+
+    const name = presetName.trim();
+
+    if (!name) {
+      setSaveModalError(t("aiDeveloper.rsaDecryptSaveNameRequiredError"));
+      return;
+    }
+
+    const existingPreset = savedPresets.find((preset) => preset.name === name);
+    const nextPreset: SavedRsaDecryptPreset = {
+      id: existingPreset?.id ?? createPresetId(),
+      name,
+      input,
+      key,
+      passphrase,
+      inputEncoding,
+      outputEncoding,
+      encryptionAlgorithm,
+      savedAt: new Date().toISOString(),
+    };
+
+    const nextPresets = upsertPreset(savedPresets, nextPreset);
+    persistSavedPresets(nextPresets);
+    setSelectedPresetId(nextPreset.id);
+    setPresetName(name);
+    setSaveModalError("");
+    setIsSaveModalOpen(false);
+    showNotice(t("aiDeveloper.rsaDecryptSaveSuccessLabel"));
   };
 
   const requestRun = async () => {
@@ -266,6 +401,32 @@ export function RsaOperationStudio({ mode }: Props) {
   }, [router.isReady]);
 
   useEffect(() => {
+    if (!isDecryptMode) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      try {
+        const rawValue =
+          window.localStorage.getItem(RSA_DECRYPT_PRESETS_STORAGE_KEY) ?? "[]";
+        const parsedValue = JSON.parse(rawValue) as unknown;
+
+        if (!Array.isArray(parsedValue)) {
+          return;
+        }
+
+    const nextPresets = parsedValue.filter(isSavedPreset);
+    setSavedPresets(nextPresets);
+    setSelectedPresetId("");
+  } catch {
+    setSavedPresets([]);
+  }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [isDecryptMode]);
+
+  useEffect(() => {
     if (!hasHydratedRef.current) {
       return;
     }
@@ -361,6 +522,47 @@ export function RsaOperationStudio({ mode }: Props) {
         </div>
 
         <div className="mt-5 space-y-5">
+          {isDecryptMode ? (
+            <label className="block">
+              <span className="text-sm font-semibold text-zinc-900">
+                {t("aiDeveloper.rsaDecryptSavedListLabel")}
+              </span>
+              <div className="mt-2 flex gap-2 items-center">
+                <div className="relative min-w-0 flex-1">
+                  <select
+                    value={selectedPresetId}
+                    onChange={(event) =>
+                      handlePresetSelection(event.target.value)
+                    }
+                    disabled={savedPresets.length === 0}
+                    className="w-full cursor-pointer appearance-none rounded-[1.2rem] border border-sky-100 bg-sky-50 px-4 py-3 pr-14 text-sm text-zinc-950 outline-none transition-colors focus:border-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <option value="">
+                      {savedPresets.length > 0
+                        ? t("aiDeveloper.rsaDecryptSavedListPlaceholder")
+                        : t("aiDeveloper.rsaDecryptSavedListEmpty")}
+                    </option>
+                    {savedPresets.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDeletePreset}
+                  disabled={!selectedPresetId}
+                  title={t("aiDeveloper.rsaDecryptDeleteLabel")}
+                  aria-label={t("aiDeveloper.rsaDecryptDeleteLabel")}
+                  className="inline-flex h-[2.25rem] w-[2.25rem] shrink-0 items-center justify-center rounded-[1.2rem] border border-rose-100 bg-rose-50 text-lg font-semibold text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  X
+                </button>
+              </div>
+            </label>
+          ) : null}
+
           <label className="block">
             <span className="text-sm font-semibold text-zinc-900">
               {t("aiDeveloper.rsaInputEncodingLabel")}
@@ -553,10 +755,20 @@ export function RsaOperationStudio({ mode }: Props) {
             onClick={() => {
               void copyShareLink();
             }}
-            className="inline-flex ml-2 cursor-pointer items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+            className="ml-2 inline-flex cursor-pointer items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
           >
             {t("aiDeveloper.copyLinkLabel")}
           </button>
+
+          {isDecryptMode ? (
+            <button
+              type="button"
+              onClick={handleOpenSaveModal}
+              className="inline-flex ml-2 cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-sky-50 px-5 py-3 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-100"
+            >
+              {t("aiDeveloper.rsaDecryptSaveLabel")}
+            </button>
+          ) : null}
 
           {error ? <p className="text-sm text-rose-600">{error}</p> : null}
         </div>
@@ -604,6 +816,117 @@ export function RsaOperationStudio({ mode }: Props) {
           onCopy={() => void handleCopy()}
         />
       </section>
+
+      {isDecryptMode && isSaveModalOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/60 px-4 py-6"
+              onClick={handleCloseSaveModal}
+            >
+              <div
+                className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs uppercase text-sky-500">
+                      {t("aiDeveloper.rsaDecryptSaveBadge")}
+                    </p>
+                    <h3 className="mt-2 text-2xl font-semibold text-zinc-950">
+                      {t("aiDeveloper.rsaDecryptSaveTitle")}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-zinc-600">
+                      {t("aiDeveloper.rsaDecryptSaveDescription")}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCloseSaveModal}
+                    className="cursor-pointer rounded-full border border-sky-100 px-3 py-1 text-sm text-zinc-700 hover:bg-sky-50"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="mt-5 space-y-4">
+                  <label className="block">
+                    <span className="mb-2 block text-sm font-medium text-zinc-700">
+                      {t("aiDeveloper.rsaDecryptSavedListLabel")}
+                    </span>
+                    <div className="relative">
+                      <select
+                        value={selectedPresetId}
+                        onChange={(event) =>
+                          handlePresetSelection(event.target.value)
+                        }
+                        className="w-full cursor-pointer appearance-none rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 pr-12 text-sm text-zinc-900 outline-none focus:border-sky-300"
+                      >
+                        <option value="">
+                          {t("aiDeveloper.rsaDecryptSavedListPlaceholder")}
+                        </option>
+                        {savedPresets.map((preset) => (
+                          <option key={preset.id} value={preset.id}>
+                            {preset.name}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-lg leading-none text-sky-600">
+                        ▾
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDeletePreset}
+                      disabled={!selectedPresetId}
+                      title={t("aiDeveloper.rsaDecryptDeleteLabel")}
+                      aria-label={t("aiDeveloper.rsaDecryptDeleteLabel")}
+                      className="mt-2 inline-flex items-center justify-center rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      ×
+                    </button>
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-2 block text-sm font-medium text-zinc-700">
+                      {t("aiDeveloper.rsaDecryptSaveNameLabel")}
+                    </span>
+                    <input
+                      type="text"
+                      value={presetName}
+                      onChange={(event) => setPresetName(event.target.value)}
+                      placeholder={t(
+                        "aiDeveloper.rsaDecryptSaveNamePlaceholder",
+                      )}
+                      className="w-full rounded-2xl border border-sky-100 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-sky-400 focus:bg-white"
+                    />
+                  </label>
+
+                  {saveModalError ? (
+                    <p className="text-sm text-rose-600">{saveModalError}</p>
+                  ) : null}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCloseSaveModal}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full border border-sky-100 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition-colors hover:bg-sky-50"
+                  >
+                    {t("aiDeveloper.rsaDecryptSaveCancelLabel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSavePreset}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600"
+                  >
+                    {t("aiDeveloper.rsaDecryptSaveConfirmLabel")}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
@@ -776,6 +1099,43 @@ function Panel({ title, value, placeholder, onChange }: PanelProps) {
       />
     </section>
   );
+}
+
+function isSavedPreset(value: unknown): value is SavedRsaDecryptPreset {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const candidate = value as Partial<SavedRsaDecryptPreset>;
+
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.name === "string" &&
+    typeof candidate.input === "string" &&
+    typeof candidate.key === "string" &&
+    typeof candidate.passphrase === "string" &&
+    typeof candidate.inputEncoding === "string" &&
+    typeof candidate.outputEncoding === "string" &&
+    typeof candidate.encryptionAlgorithm === "string" &&
+    typeof candidate.savedAt === "string"
+  );
+}
+
+function upsertPreset(
+  presets: SavedRsaDecryptPreset[],
+  nextPreset: SavedRsaDecryptPreset,
+) {
+  const nextPresets = presets.filter((preset) => preset.id !== nextPreset.id);
+  nextPresets.unshift(nextPreset);
+  return nextPresets;
+}
+
+function createPresetId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `preset_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
 type OutputPanelProps = {
