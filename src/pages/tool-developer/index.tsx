@@ -5,11 +5,9 @@ import { useTranslation } from "next-i18next/pages";
 
 import SiteSeo from "@/components/seo/site-seo";
 import {
-  AI_DEVELOPER_TOOL_SLUGS,
-  type AiDeveloperToolSlug,
-  getAiDeveloperInputLabel,
-  getAiDeveloperOutputLabel,
-} from "@/lib/ai-developer-tools";
+  getRsaToolCards,
+  getTransformToolCards,
+} from "@/lib/developer-tool-groups";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
 import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 import { SITE_NAME, getAbsoluteUrl } from "@/lib/site-config";
@@ -27,46 +25,11 @@ export default function ToolDeveloperPage() {
     });
   };
 
-  const developerToolCards = AI_DEVELOPER_TOOL_SLUGS.filter(
-    (slug) => !slug.startsWith("rsa-")
-  ).map((slug) => {
-    const content = getToolContent(slug, t);
-
-    return {
-      ...content,
-      href: `/tool-developer/${slug}`,
-      inputLabel: getAiDeveloperInputLabel(slug),
-      outputLabel: getAiDeveloperOutputLabel(slug),
-    };
-  });
-  const rsaToolCards = [
-    {
-      href: "/tool-developer/rsa-key-generator",
-      title: t("aiDeveloper.optionRsaKeyGeneratorTitle"),
-      description: t("aiDeveloper.optionRsaKeyGeneratorDescription"),
-    },
-    {
-      href: "/tool-developer/rsa-sign",
-      title: t("aiDeveloper.optionRsaSignTitle"),
-      description: t("aiDeveloper.optionRsaSignDescription"),
-    },
-    {
-      href: "/tool-developer/rsa-verify",
-      title: t("aiDeveloper.optionRsaVerifyTitle"),
-      description: t("aiDeveloper.optionRsaVerifyDescription"),
-    },
-    {
-      href: "/tool-developer/rsa-encrypt",
-      title: t("aiDeveloper.optionRsaEncryptTitle"),
-      description: t("aiDeveloper.optionRsaEncryptDescription"),
-    },
-    {
-      href: "/tool-developer/rsa-decrypt",
-      title: t("aiDeveloper.optionRsaDecryptTitle"),
-      description: t("aiDeveloper.optionRsaDecryptDescription"),
-    },
-  ];
-  const rsaToolsUrl = getAbsoluteUrl(getLocalizedPathname("/tool-developer", locale));
+  const developerToolCards = getTransformToolCards(t);
+  const rsaToolCards = getRsaToolCards(t);
+  const rsaToolsUrl = getAbsoluteUrl(
+    getLocalizedPathname("/tool-developer/rsa-tools", locale)
+  );
   const rsaItemList = rsaToolCards.map((tool, index) => ({
     "@type": "ListItem",
     position: index + 1,
@@ -113,22 +76,22 @@ export default function ToolDeveloperPage() {
           "JSON to YAML",
           "YAML to JSON",
           "JSON formatter",
-          "cÃ´ng cá»¥ developer online",
-          "cÃ´ng cá»¥ láº­p trÃ¬nh online",
-          "cÃ´ng cá»¥ json online",
+          "cong cu developer online",
+          "cong cu lap trinh online",
+          "cong cu json online",
           "rsa key generator",
-          "táº¡o rsa key",
-          "kÃ½ rsa",
-          "xÃ¡c minh rsa",
-          "mÃ£ hÃ³a rsa",
-          "giáº£i mÃ£ rsa",
-          "typescript sang giÃ¡ trá»‹ máº·c Ä‘á»‹nh",
-          "json sang giÃ¡ trá»‹ máº·c Ä‘á»‹nh",
-          "chuyá»ƒn Ä‘á»•i yaml json",
+          "tao rsa key",
+          "ky rsa",
+          "xac minh rsa",
+          "ma hoa rsa",
+          "giai ma rsa",
+          "typescript sang gia tri mac dinh",
+          "json sang gia tri mac dinh",
+          "chuyen doi yaml json",
           "json sang yaml",
           "YAML sang JSON",
           "format json online",
-          "format json Ä‘áº¹p",
+          "format json dep",
         ]}
         schema={[
           {
@@ -164,6 +127,35 @@ export default function ToolDeveloperPage() {
         ref={studioSectionRef}
         className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10"
       >
+        <div className="mb-5 rounded-[2rem] border border-sky-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(14,165,233,0.12)] backdrop-blur sm:p-8">
+          <div className="max-w-3xl">
+            <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
+              {t("aiDeveloper.badge")}
+            </p>
+            <h1 className="mt-5 text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
+              {t("aiDeveloper.title")}
+            </h1>
+            <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
+              {t("aiDeveloper.description")}
+            </p>
+            <div className="mt-6 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm leading-7 text-emerald-950">
+              <span className="font-semibold">
+                {t("aiDeveloper.transformNoticeTitle")}
+              </span>{" "}
+              {t("aiDeveloper.transformNoticeDescription")}
+            </div>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={handleStart}
+                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-sky-600"
+              >
+                {t("aiDeveloper.startLabel")}
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="rounded-[2rem] border border-sky-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(14,165,233,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
             <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
@@ -193,17 +185,23 @@ export default function ToolDeveloperPage() {
             ))}
           </div>
         </div>
-      </section>
 
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-5 sm:px-5 sm:pb-7">
-        <div className="rounded-[2rem] border border-emerald-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(34,197,94,0.10)] backdrop-blur sm:p-5">
-          <div className="mb-4">
-            <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
+        <div className="mt-5 rounded-[2rem] border border-emerald-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(34,197,94,0.10)] backdrop-blur sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
+                {t("aiDeveloper.rsaToolsLabel")}
+              </p>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-600">
+                {t("aiDeveloper.rsaToolsDescription")}
+              </p>
+            </div>
+            <Link
+              href="/tool-developer/rsa-tools"
+              className="inline-flex items-center justify-center rounded-full border border-emerald-100 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
+            >
               {t("aiDeveloper.rsaToolsLabel")}
-            </p>
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-600">
-              {t("aiDeveloper.rsaToolsDescription")}
-            </p>
+            </Link>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {rsaToolCards.map((tool) => (
@@ -229,80 +227,8 @@ export default function ToolDeveloperPage() {
           </div>
         </div>
       </section>
-
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
-        <div className="rounded-[2rem] border border-sky-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(14,165,233,0.12)] backdrop-blur sm:p-8">
-          <div className="max-w-3xl">
-            <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
-              {t("aiDeveloper.badge")}
-            </p>
-            <h1 className="mt-5 text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
-              {t("aiDeveloper.title")}
-            </h1>
-            <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
-              {t("aiDeveloper.description")}
-            </p>
-            <div className="mt-6 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm leading-7 text-emerald-950">
-              <span className="font-semibold">{t("aiDeveloper.transformNoticeTitle")}</span>{" "}
-              {t("aiDeveloper.transformNoticeDescription")}
-            </div>
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={handleStart}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-sky-600"
-              >
-                {t("aiDeveloper.startLabel")}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
-}
-
-function getToolContent(
-  slug: AiDeveloperToolSlug,
-  t: (key: string) => string
-) {
-  switch (slug) {
-    case "json-to-ts":
-      return {
-        title: t("aiDeveloper.optionJsonToTsTitle"),
-        description: t("aiDeveloper.optionJsonToTsDescription"),
-      };
-    case "ts-to-default-value":
-      return {
-        title: t("aiDeveloper.optionTsToDefaultValueTitle"),
-        description: t("aiDeveloper.optionTsToDefaultValueDescription"),
-      };
-    case "json-to-string":
-      return {
-        title: t("aiDeveloper.optionJsonToStringTitle"),
-        description: t("aiDeveloper.optionJsonToStringDescription"),
-      };
-    case "json-to-yaml":
-      return {
-        title: t("aiDeveloper.optionJsonToYamlTitle"),
-        description: t("aiDeveloper.optionJsonToYamlDescription"),
-      };
-    case "yaml-to-json":
-      return {
-        title: t("aiDeveloper.optionYamlToJsonTitle"),
-        description: t("aiDeveloper.optionYamlToJsonDescription"),
-      };
-    case "format-json":
-      return {
-        title: t("aiDeveloper.optionFormatJsonTitle"),
-        description: t("aiDeveloper.optionFormatJsonDescription"),
-      };
-    default:
-      return {
-        title: t("aiDeveloper.optionFormatJsonTitle"),
-        description: t("aiDeveloper.optionFormatJsonDescription"),
-      };
-  }
 }
 
 export const getStaticProps: GetStaticProps = getStaticTranslationProps;

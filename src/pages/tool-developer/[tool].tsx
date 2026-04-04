@@ -30,6 +30,12 @@ export default function ToolDeveloperToolPage({
   const seoTitle = getToolTitle(tool, t);
   const seoDescription = getToolDescription(tool, t);
   const isRsaTool = tool.startsWith("rsa-");
+  const parentPath = isRsaTool
+    ? "/tool-developer/rsa-tools"
+    : "/tool-developer/tool-transform";
+  const parentLabel = isRsaTool
+    ? t("aiDeveloper.rsaToolsLabel")
+    : t("aiDeveloper.toolsLabel");
   const schema = isRsaTool
     ? [
         {
@@ -47,8 +53,8 @@ export default function ToolDeveloperToolPage({
             {
               "@type": "ListItem",
               position: 1,
-              name: t("header.nav.developer"),
-              item: getAbsoluteUrl(getLocalizedPathname("/tool-developer", locale)),
+              name: parentLabel,
+              item: getAbsoluteUrl(getLocalizedPathname(parentPath, locale)),
             },
             {
               "@type": "ListItem",
@@ -114,10 +120,10 @@ export default function ToolDeveloperToolPage({
         <div className="rounded-full border border-sky-100 bg-white/88 px-4 py-3 shadow-[0_18px_50px_rgba(14,165,233,0.10)] backdrop-blur">
           <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600">
             <Link
-              href="/tool-developer"
+              href={parentPath}
               className="inline-flex items-center font-semibold text-sky-700 transition-colors hover:text-sky-800"
             >
-              {t("header.nav.developer")}
+              {parentLabel}
             </Link>
             <span className="text-zinc-400">/</span>
             <span className="font-medium text-zinc-950">{seoTitle}</span>

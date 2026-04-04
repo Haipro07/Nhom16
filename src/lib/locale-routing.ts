@@ -29,7 +29,8 @@ export function stripLocaleFromPathname(pathname = "/") {
   return normalizedPathname;
 }
 
-export function getLocalizedPathname(pathname = "/", _locale?: string) {
+export function getLocalizedPathname(pathname = "/", locale?: string) {
+  void locale;
   const basePath = stripLocaleFromPathname(pathname);
 
   return basePath || "/";
@@ -51,6 +52,8 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/ai-speech",
   "/ai-gen-prompt",
   "/tool-developer",
+  "/tool-developer/tool-transform",
+  "/tool-developer/rsa-tools",
   "/tool-developer/json-to-ts",
   "/tool-developer/ts-to-default-value",
   "/tool-developer/json-to-string",

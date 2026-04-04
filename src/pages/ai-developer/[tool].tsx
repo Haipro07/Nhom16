@@ -18,6 +18,15 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     };
   }
 
+  if (tool === "rsa-tools") {
+    return {
+      redirect: {
+        destination: "/tool-developer/rsa-tools",
+        permanent: true,
+      },
+    };
+  }
+
   return {
     redirect: {
       destination: `/tool-developer/${tool}`,
