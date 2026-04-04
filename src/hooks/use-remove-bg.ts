@@ -211,8 +211,33 @@ export function useRemoveBg(labels: RemoveBgLabels) {
   const [noticeMessage, setNoticeMessage] = useState("");
   const [usage, setUsage] = useState<RemoveBgUsage | null>(null);
   const [isUsageReady, setIsUsageReady] = useState(false);
+  const [progressValue, setProgressValue] = useState(0);
 
   const isProcessing = state.status === "loading";
+
+  useEffect(() => {
+    if (!isProcessing) {
+      setProgressValue(0);
+      return;
+    }
+
+    setProgressValue(8);
+
+    const interval = window.setInterval(() => {
+      setProgressValue((current) => {
+        if (current >= 92) {
+          return current;
+        }
+
+        const nextStep = current < 36 ? 9 : current < 68 ? 6 : 3;
+        return Math.min(92, current + nextStep);
+      });
+    }, 280);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [isProcessing]);
 
   const systemRemaining = useMemo(
     () => (usage ? Math.max(0, usage.remaining) : 0),
@@ -354,6 +379,7 @@ export function useRemoveBg(labels: RemoveBgLabels) {
       const resultMimeType =
         contentType.includes("image/webp") ? "image/webp" : "image/png";
 
+      setProgressValue(100);
       setImageState({ status: "ready", resultUrl, resultMimeType });
       setNoticeMessage(labels.successNotice);
 
@@ -415,6 +441,7 @@ export function useRemoveBg(labels: RemoveBgLabels) {
     outputFormat: state.outputFormat,
     resultUrl: state.resultUrl,
     isProcessing,
+    progressValue,
     isSystemLimitReached,
     quotaStatus,
     quotaRemaining,

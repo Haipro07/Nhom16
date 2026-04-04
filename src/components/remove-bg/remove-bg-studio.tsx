@@ -163,6 +163,21 @@ export function RemoveBgStudio() {
               </button>
             </div>
 
+            {removeBg.isProcessing ? (
+              <div className="mt-4 rounded-[1.4rem] border border-amber-100 bg-amber-50/70 p-4">
+                <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase text-amber-700">
+                  <span>{removeBg.labels.processingLabel}</span>
+                  <span>{removeBg.progressValue}%</span>
+                </div>
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-sky-500 transition-[width] duration-300 ease-out"
+                    style={{ width: `${removeBg.progressValue}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+
             {removeBg.noticeMessage ? (
               <p className="mt-5 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-700">
                 {removeBg.noticeMessage}
