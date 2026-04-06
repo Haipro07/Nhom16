@@ -5,10 +5,11 @@
         "nav": {
             "home": "Trang chủ",
             "aiTools": "Tool AI",
+            "imageTools": "Tool Image",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
             "developer": "Tools Developer",
-            "removeBg": "AI Xóa nền"
+            "removeBg": "Remove BG"
         },
         "language": {
             "label": "Ngôn ngữ",
@@ -60,7 +61,7 @@
         "badge": "Tool AI",
         "toolsLabel": "Chức năng AI",
         "title": "Một nơi để mở nhanh các chức năng AI bạn đang dùng.",
-        "description": "Trang miễn phí này gom các chức năng AI chính của app để bạn chọn nhanh AI Speech, AI Gen Promt hoặc AI Xóa nền trong cùng một nơi.",
+        "description": "Trang miễn phí này gom các chức năng AI chính của app để bạn chọn nhanh AI Speech, AI Gen Promt hoặc Remove BG trong cùng một nơi.",
         "noticeTitle": "Dùng nhanh:",
         "noticeDescription": "Chọn đúng chức năng AI, nhập dữ liệu và xử lý ngay trong trình duyệt mà không phải quay lại trang chủ.",
         "startLabel": "Bắt đầu"

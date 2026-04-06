@@ -144,7 +144,7 @@ export default async function handler(
     if (!usage.allowed) {
       return res.status(429).json({
         error:
-          "You have used all 5 background removals for this public IP today. Please try again tomorrow.",
+          "You have used all 5 background removals today. Please try again tomorrow.",
         usage,
       });
     }

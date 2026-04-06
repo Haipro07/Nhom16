@@ -59,19 +59,19 @@ export default function RemoveBgPage() {
               {
                 "@type": "HowToStep",
                 name: i18n.language.startsWith("vi")
-                  ? "T\u1ea3i \u1ea3nh l\u00ean"
+                  ? "Tải ảnh lên"
                   : "Upload an image",
               },
               {
                 "@type": "HowToStep",
                 name: i18n.language.startsWith("vi")
-                  ? "Ch\u1ecdn \u0111\u1ecbnh d\u1ea1ng xu\u1ea5t PNG ho\u1eb7c WEBP"
+                  ? "Chọn định dạng xuất PNG hoặc WEBP"
                   : "Choose PNG or WEBP output",
               },
               {
                 "@type": "HowToStep",
                 name: i18n.language.startsWith("vi")
-                  ? "X\u00f3a n\u1ec1n v\u00e0 t\u1ea3i xu\u1ed1ng"
+                  ? "Xóa nền và tải xuống"
                   : "Remove the background and download",
               },
             ],

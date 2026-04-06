@@ -12,6 +12,9 @@ export default function SiteFooter() {
     { href: "/ai-gen-prompt", label: normalizePromptLabel(t("footer.prompt")) },
     { href: "/tool-developer", label: t("footer.developer") },
     { href: "/remove-bg", label: t("footer.removeBg") },
+    { href: "/portrait-id-photo", label: "ID Photo" },
+    { href: "/image-watermark", label: "Watermark" },
+    { href: "/blur-background", label: "Blur Background" },
   ];
 
   return (
@@ -58,6 +61,9 @@ export default function SiteFooter() {
                 <li>AI Gen Prompt</li>
                 <li>{t("footer.developer")}</li>
                 <li>{t("footer.removeBg")}</li>
+                <li>ID Photo</li>
+                <li>Watermark</li>
+                <li>Blur Background</li>
                 <li>{t("footer.home")}</li>
               </ul>
             </div>

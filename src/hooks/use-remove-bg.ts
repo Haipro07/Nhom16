@@ -2,6 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
+export type RemoveBgBackgroundId =
+  | "transparent"
+  | "white"
+  | "cream"
+  | "sky"
+  | "sunset"
+  | "dark"
+  | "custom";
+
+export type RemoveBgBackgroundOption = {
+  id: RemoveBgBackgroundId;
+  label: string;
+};
+
 export type RemoveBgLabels = {
   seoTitle: string;
   seoDescription: string;
@@ -20,6 +34,18 @@ export type RemoveBgLabels = {
   outputTitle: string;
   outputHint: string;
   quotaTitle: string;
+  backgroundTitle: string;
+  backgroundHint: string;
+  backgroundTransparentLabel: string;
+  backgroundWhiteLabel: string;
+  backgroundCreamLabel: string;
+  backgroundSkyLabel: string;
+  backgroundSunsetLabel: string;
+  backgroundDarkLabel: string;
+  backgroundCustomLabel: string;
+  backgroundCustomHint: string;
+  backgroundColorLabel: string;
+  backgroundError: string;
   processLabel: string;
   processingLabel: string;
   clearLabel: string;
@@ -56,74 +82,180 @@ const OUTPUT_EXTENSION_MAP: Record<RemoveBgOutputFormat, string> = {
   "image/webp": "webp",
 };
 
+function createCompositeBlob(
+  sourceUrl: string,
+  backgroundId: RemoveBgBackgroundId,
+  backgroundColor: string,
+  mimeType: RemoveBgOutputFormat,
+) {
+  return new Promise<Blob>((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth || image.width;
+      canvas.height = image.naturalHeight || image.height;
+
+      const context = canvas.getContext("2d");
+
+      if (!context) {
+        reject(new Error("Canvas context unavailable."));
+        return;
+      }
+
+      if (backgroundId !== "transparent") {
+        const background = context.createLinearGradient(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+
+        if (backgroundId === "white") {
+          context.fillStyle = "#ffffff";
+        } else if (backgroundId === "cream") {
+          background.addColorStop(0, "#fff7ed");
+          background.addColorStop(1, "#fde68a");
+          context.fillStyle = background;
+        } else if (backgroundId === "sky") {
+          background.addColorStop(0, "#e0f2fe");
+          background.addColorStop(1, "#bae6fd");
+          context.fillStyle = background;
+        } else if (backgroundId === "sunset") {
+          background.addColorStop(0, "#fed7aa");
+          background.addColorStop(0.5, "#fbcfe8");
+          background.addColorStop(1, "#c4b5fd");
+          context.fillStyle = background;
+        } else if (backgroundId === "custom") {
+          context.fillStyle = backgroundColor;
+        } else {
+          background.addColorStop(0, "#0f172a");
+          background.addColorStop(1, "#334155");
+          context.fillStyle = background;
+        }
+
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error("Failed to generate the composite image."));
+            return;
+          }
+
+          resolve(blob);
+        },
+        mimeType,
+      );
+    };
+    image.onerror = () => reject(new Error("Failed to load the result image."));
+    image.src = sourceUrl;
+  });
+}
+
+function getRemoveBgBackgroundOptions(
+  labels: RemoveBgLabels,
+): RemoveBgBackgroundOption[] {
+  return [
+    { id: "transparent", label: labels.backgroundTransparentLabel },
+    { id: "white", label: labels.backgroundWhiteLabel },
+    { id: "cream", label: labels.backgroundCreamLabel },
+    { id: "sky", label: labels.backgroundSkyLabel },
+    { id: "sunset", label: labels.backgroundSunsetLabel },
+    { id: "dark", label: labels.backgroundDarkLabel },
+    { id: "custom", label: labels.backgroundCustomLabel },
+  ];
+}
+
+function revokeObjectUrlIfNeeded(url: string, protectedUrl?: string) {
+  if (url && url !== protectedUrl) {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export function getRemoveBgLabels(locale: string): RemoveBgLabels {
   const isVietnamese = locale.startsWith("vi");
 
   if (isVietnamese) {
     return {
-      seoTitle: "X\u00f3a n\u1ec1n \u1ea3nh mi\u1ec5n ph\u00ed",
+      seoTitle: "Xóa nền ảnh miễn phí",
       seoDescription:
-        "C\u00f4ng c\u1ee5 x\u00f3a n\u1ec1n \u1ea3nh online mi\u1ec5n ph\u00ed, t\u00e1ch background nhanh v\u00e0 t\u1ea3i xu\u1ed1ng PNG ho\u1eb7c WEBP n\u1ec1n trong su\u1ed1t.",
+        "Công cụ xóa nền ảnh online miễn phí, tách background nhanh và tải xuống PNG hoặc WEBP nền trong suốt.",
       seoKeywords: [
-        "x\u00f3a n\u1ec1n",
-        "x\u00f3a background",
-        "t\u00e1ch n\u1ec1n \u1ea3nh",
-        "x\u00f3a ph\u00f4ng n\u1ec1n",
+        "xóa nền",
+        "xóa background",
+        "tách nền ảnh",
+        "xóa phông nền",
         "remove background online",
         "remove bg",
-        "PNG trong su\u1ed1t",
-        "WEBP trong su\u1ed1t",
+        "PNG trong suốt",
+        "WEBP trong suốt",
         "background remover",
         "free background remover",
         "free remove background",
-        "ch\u1ec9nh s\u1eeda \u1ea3nh AI",
+        "chỉnh sửa ảnh AI",
       ],
       heroBadge: "RemoveBG",
-      heroTitle: "X\u00f3a n\u1ec1n \u1ea3nh nhanh",
+      heroTitle: "Xóa nền ảnh nhanh",
       heroDescription:
-        "T\u1ea3i l\u00ean \u1ea3nh, x\u00f3a n\u1ec1n v\u00e0 t\u1ea3i xu\u1ed1ng PNG trong su\u1ed1t ch\u1ec9 trong v\u00e0i gi\u00e2y.",
+        "Tải lên ảnh, xóa nền và tải xuống PNG trong suốt chỉ trong vài giây.",
       heroTags: [
-        "PNG trong su\u1ed1t",
+        "PNG trong suốt",
         "rembg service",
         "Nhanh",
-        "Gi\u1edbi h\u1ea1n 5/IP",
+        "Giới hạn 5/IP",
       ],
-      uploadBadge: "D\u1eef li\u1ec7u",
-      uploadTitle: "T\u1ea3i \u1ea3nh l\u00ean",
-      uploadHint: "JPG, PNG, ho\u1eb7c WEBP. T\u1ed1i \u0111a 10MB.",
-      uploadAction: "Ch\u1ecdn \u1ea3nh",
+      uploadBadge: "Dữ liệu",
+      uploadTitle: "Tải ảnh lên",
+      uploadHint: "JPG, PNG, hoặc WEBP. Tối đa 10MB.",
+      uploadAction: "Chọn ảnh",
       uploadHelper:
-        "K\u1ebft qu\u1ea3 s\u1ebd l\u00e0 PNG n\u1ec1n trong su\u1ed1t, s\u1eb5n s\u00e0ng t\u1ea3i xu\u1ed1ng.",
-      originalLabel: "\u1ea2nh g\u1ed1c",
-      outputBadge: "K\u1ebft qu\u1ea3",
-      outputTitle: "\u1ea2nh \u0111\u00e3 x\u00f3a n\u1ec1n",
-      outputHint: "K\u1ebft qu\u1ea3 s\u1ebd hi\u1ec3n th\u1ecb t\u1ea1i \u0111\u00e2y sau khi x\u1eed l\u00fd.",
-      quotaTitle: "Gi\u1edbi h\u1ea1n",
-      processLabel: "X\u00f3a n\u1ec1n",
-      processingLabel: "\u0110ang x\u00f3a...",
-      clearLabel: "X\u00f3a d\u1eef li\u1ec7u",
-      downloadLabel: "T\u1ea3i file",
-      outputFormatLabel: "\u0110\u1ecbnh d\u1ea1ng xu\u1ea5t",
-      outputFormatHint: "Ch\u1ecdn PNG ho\u1eb7c WEBP \u0111\u1ec3 gi\u1eef n\u1ec1n trong su\u1ed1t.",
+        "Kết quả sẽ là PNG nền trong suốt, sẵn sàng tải xuống.",
+      originalLabel: "Ảnh gốc",
+      outputBadge: "Kết quả",
+      outputTitle: "Ảnh đã xóa nền",
+      outputHint: "Kết quả sẽ hiển thị tại đây sau khi xử lý.",
+      quotaTitle: "Giới hạn",
+      processLabel: "Xóa nền",
+      processingLabel: "Đang xóa...",
+      clearLabel: "Xóa dữ liệu",
+      downloadLabel: "Tải file",
+      outputFormatLabel: "Định dạng xuất",
+      outputFormatHint: "Chọn PNG hoặc WEBP để giữ nền trong suốt.",
       outputFormatPngLabel: "PNG",
       outputFormatWebpLabel: "WEBP",
-      engineLabel: "C\u00f4ng c\u1ee5",
+      engineLabel: "Công cụ",
       engineValue: "Python rembg microservice",
       engineHint:
-        "Next.js g\u1ecdi sang service Python local \u0111\u1ec3 x\u1eed l\u00fd b\u1eb1ng rembg, kh\u00f4ng c\u1ea7n API key.",
-      remainingLabel: "C\u00f2n l\u1ea1i h\u00f4m nay",
-      emptyError: "H\u00e3y t\u1ea3i \u1ea3nh l\u00ean tr\u01b0\u1edbc khi x\u00f3a n\u1ec1n.",
-      invalidFileError: "Vui l\u00f2ng ch\u1ecdn m\u1ed9t file \u1ea3nh h\u1ee3p l\u1ec7.",
-      failedError: "Hi\u1ec7n ch\u01b0a th\u1ec3 x\u00f3a n\u1ec1n. Vui l\u00f2ng th\u1eed l\u1ea1i.",
-      successNotice: "\u0110\u00e3 x\u00f3a n\u1ec1n th\u00e0nh c\u00f4ng.",
+        "Next.js gọi sang service Python local để xử lý bằng rembg, không cần API key.",
+      remainingLabel: "Còn lại hôm nay",
+      backgroundTitle: "Phông nền",
+      backgroundHint:
+        "Chọn một phông để ghép ngay vào ảnh đã xóa nền.",
+      backgroundTransparentLabel: "Trong suốt",
+      backgroundWhiteLabel: "Trắng",
+      backgroundCreamLabel: "Kem",
+      backgroundSkyLabel: "Bầu trời",
+      backgroundSunsetLabel: "Hoàng hôn",
+      backgroundDarkLabel: "Đậm",
+      backgroundCustomLabel: "Tự chọn",
+      backgroundCustomHint: "Chọn một màu tự do để ghép vào ảnh.",
+      backgroundColorLabel: "Màu nền",
+      backgroundError: "Không thể ghép phông nền. Vui lòng thử lại.",
+      emptyError: "Hãy tải ảnh lên trước khi xóa nền.",
+      invalidFileError: "Vui lòng chọn một file ảnh hợp lệ.",
+      failedError: "Hiện chưa thể xóa nền. Vui lòng thử lại.",
+      successNotice: "Đã xóa nền thành công.",
       limitReachedError:
-        "Public IP n\u00e0y \u0111\u00e3 d\u00f9ng h\u1ebft 5 l\u01b0\u1ee3t x\u00f3a n\u1ec1n h\u00f4m nay. Vui l\u00f2ng th\u1eed l\u1ea1i v\u00e0o ng\u00e0y mai.",
-      limitNotice:
-        "M\u1ed7i public IP \u0111\u01b0\u1ee3c 5 l\u1ea7n x\u00f3a n\u1ec1n m\u1ed7i ng\u00e0y.",
+        "Bạn đã dùng hết 5 lượt xóa nền hôm nay. Vui lòng thử lại vào ngày mai.",
+      limitNotice: "Mỗi IP công khai có 5 lượt xóa mỗi ngày.",
       limitRemainingNotice:
-        "Public IP n\u00e0y c\u00f2n {{count}}/5 l\u1ea7n x\u00f3a n\u1ec1n h\u00f4m nay.",
-      supportedFormats: "\u0110\u1ecbnh d\u1ea1ng h\u1ed7 tr\u1ee3: PNG, JPG, WebP.",
-      dropZoneHelper: "S\u1ebd t\u1ef1 t\u1ea1o PNG trong su\u1ed1t.",
+        "Lượt xóa của bạn hôm nay còn {{count}}/5.",
+      supportedFormats: "Định dạng hỗ trợ: PNG, JPG, WebP.",
+      dropZoneHelper: "Sẽ tự tạo PNG trong suốt.",
     };
   }
 
@@ -172,14 +304,26 @@ export function getRemoveBgLabels(locale: string): RemoveBgLabels {
     engineValue: "Python rembg microservice",
     engineHint: "Processed by a local Python rembg service without any API key.",
     remainingLabel: "Remaining today",
+    backgroundTitle: "Background",
+    backgroundHint: "Pick a background to merge directly into the cutout.",
+    backgroundTransparentLabel: "Transparent",
+    backgroundWhiteLabel: "White",
+    backgroundCreamLabel: "Cream",
+    backgroundSkyLabel: "Sky",
+    backgroundSunsetLabel: "Sunset",
+    backgroundDarkLabel: "Dark",
+    backgroundCustomLabel: "Custom",
+    backgroundCustomHint: "Pick any color to merge into the image.",
+    backgroundColorLabel: "Background color",
+    backgroundError: "Could not apply the selected background. Please try again.",
     emptyError: "Please upload an image first.",
     invalidFileError: "Unsupported image type.",
     failedError: "Could not remove the background. Please try again.",
     successNotice: "Background removed successfully.",
     limitReachedError:
-      "This public IP has used all 5 removals today. Please try again tomorrow.",
-    limitNotice: "Each public IP is limited to 5 removals per day.",
-    limitRemainingNotice: "This public IP has {{count}}/5 removals left today.",
+      "You have used all 5 removals today. Please try again tomorrow.",
+    limitNotice: "Each public IP gets 5 removals per day.",
+    limitRemainingNotice: "Your removals left today: {{count}}/5.",
     supportedFormats: "Supported formats: PNG, JPG, WebP.",
     dropZoneHelper: "Transparent PNG will be generated automatically.",
   };
@@ -192,7 +336,9 @@ type RemoveBgState = {
   imageMimeType: string;
   imageName: string;
   outputFormat: RemoveBgOutputFormat;
+  cutoutUrl: string;
   resultUrl: string;
+  displayResultUrl: string;
   resultMimeType: RemoveBgOutputFormat;
 };
 
@@ -204,14 +350,25 @@ export function useRemoveBg(labels: RemoveBgLabels) {
     imageMimeType: "",
     imageName: "",
     outputFormat: "image/png",
+    cutoutUrl: "",
     resultUrl: "",
+    displayResultUrl: "",
     resultMimeType: "image/png",
   });
   const [errorMessage, setErrorMessage] = useState("");
   const [noticeMessage, setNoticeMessage] = useState("");
   const [usage, setUsage] = useState<RemoveBgUsage | null>(null);
   const [isUsageReady, setIsUsageReady] = useState(false);
+  const [selectedBackground, setSelectedBackground] =
+    useState<RemoveBgBackgroundId>("transparent");
+  const [selectedBackgroundColor, setSelectedBackgroundColor] =
+    useState("#ffffff");
+  const [isApplyingBackground, setIsApplyingBackground] = useState(false);
   const [progressValue, setProgressValue] = useState(0);
+  const backgroundOptions = useMemo(
+    () => getRemoveBgBackgroundOptions(labels),
+    [labels],
+  );
 
   const isProcessing = state.status === "loading";
 
@@ -273,14 +430,97 @@ export function useRemoveBg(labels: RemoveBgLabels) {
   }, [loadUsage]);
 
   useEffect(() => {
-    if (!state.resultUrl) {
+    if (!state.cutoutUrl) {
+      setState((current) => {
+        return {
+          ...current,
+          resultUrl: "",
+          displayResultUrl: "",
+        };
+      });
+      setIsApplyingBackground(false);
       return;
     }
 
-    return () => {
-      URL.revokeObjectURL(state.resultUrl);
+    let cancelled = false;
+
+    const applyBackground = async () => {
+      if (selectedBackground === "transparent") {
+        setState((current) => {
+          return {
+            ...current,
+            resultUrl: current.cutoutUrl,
+            displayResultUrl: current.cutoutUrl,
+          };
+        });
+        setIsApplyingBackground(false);
+        return;
+      }
+
+      setIsApplyingBackground(true);
+
+      try {
+        const blob = await createCompositeBlob(
+          state.cutoutUrl,
+          selectedBackground,
+          selectedBackgroundColor,
+          state.resultMimeType,
+        );
+        const nextResultUrl = URL.createObjectURL(blob);
+
+        if (cancelled) {
+          URL.revokeObjectURL(nextResultUrl);
+          return;
+        }
+
+        const preloadImage = new Image();
+        preloadImage.onload = () => {
+          if (cancelled) {
+            URL.revokeObjectURL(nextResultUrl);
+            return;
+          }
+
+          setState((current) => {
+            revokeObjectUrlIfNeeded(current.displayResultUrl, current.cutoutUrl);
+
+            return {
+              ...current,
+              resultUrl: nextResultUrl,
+              displayResultUrl: nextResultUrl,
+            };
+          });
+        };
+        preloadImage.onerror = () => {
+          URL.revokeObjectURL(nextResultUrl);
+          if (!cancelled) {
+            setErrorMessage(labels.backgroundError);
+          }
+        };
+        preloadImage.src = nextResultUrl;
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) {
+          setErrorMessage(labels.backgroundError);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsApplyingBackground(false);
+        }
+      }
     };
-  }, [state.resultUrl]);
+
+    void applyBackground();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    labels.backgroundError,
+    selectedBackground,
+    selectedBackgroundColor,
+    state.cutoutUrl,
+    state.resultMimeType,
+  ]);
 
   const setImageState = (partial: Partial<RemoveBgState>) => {
     setState((current) => ({
@@ -309,17 +549,26 @@ export function useRemoveBg(labels: RemoveBgLabels) {
       const dataUrl = typeof reader.result === "string" ? reader.result : "";
       const base64 = dataUrl.split(",")[1] ?? "";
 
-      setImageState({
-        status: "idle",
-        imagePreviewUrl: dataUrl,
-        imageBase64: base64,
-        imageMimeType: file.type,
-        imageName: file.name,
-        resultMimeType: state.outputFormat,
-        resultUrl: "",
+      setState((current) => {
+        revokeObjectUrlIfNeeded(current.cutoutUrl);
+        revokeObjectUrlIfNeeded(current.displayResultUrl, current.cutoutUrl);
+
+        return {
+          ...current,
+          status: "idle",
+          imagePreviewUrl: dataUrl,
+          imageBase64: base64,
+          imageMimeType: file.type,
+          imageName: file.name,
+          cutoutUrl: "",
+          resultUrl: "",
+          displayResultUrl: "",
+          resultMimeType: current.outputFormat,
+        };
       });
       setErrorMessage("");
       setNoticeMessage("");
+      setIsApplyingBackground(false);
     };
     reader.readAsDataURL(file);
   };
@@ -338,6 +587,7 @@ export function useRemoveBg(labels: RemoveBgLabels) {
     setImageState({ status: "loading" });
     setErrorMessage("");
     setNoticeMessage("");
+    setIsApplyingBackground(false);
 
     try {
       const response = await fetch("/api/remove-bg", {
@@ -375,12 +625,24 @@ export function useRemoveBg(labels: RemoveBgLabels) {
       }
 
       const blob = await response.blob();
-      const resultUrl = URL.createObjectURL(blob);
+      const cutoutUrl = URL.createObjectURL(blob);
       const resultMimeType =
         contentType.includes("image/webp") ? "image/webp" : "image/png";
 
       setProgressValue(100);
-      setImageState({ status: "ready", resultUrl, resultMimeType });
+      setState((current) => {
+        revokeObjectUrlIfNeeded(current.cutoutUrl);
+        revokeObjectUrlIfNeeded(current.displayResultUrl, current.cutoutUrl);
+
+        return {
+          ...current,
+          status: "ready",
+          cutoutUrl,
+          resultUrl: cutoutUrl,
+          displayResultUrl: cutoutUrl,
+          resultMimeType,
+        };
+      });
       setNoticeMessage(labels.successNotice);
 
       await loadUsage();
@@ -393,18 +655,28 @@ export function useRemoveBg(labels: RemoveBgLabels) {
   };
 
   const handleClear = () => {
-    setImageState({
-      status: "idle",
-      imagePreviewUrl: "",
+    setState((current) => {
+      revokeObjectUrlIfNeeded(current.cutoutUrl);
+      revokeObjectUrlIfNeeded(current.displayResultUrl, current.cutoutUrl);
+
+      return {
+        status: "idle",
+        imagePreviewUrl: "",
         imageBase64: "",
         imageMimeType: "",
         imageName: "",
         outputFormat: "image/png",
+        cutoutUrl: "",
         resultUrl: "",
+        displayResultUrl: "",
         resultMimeType: "image/png",
+      };
       });
     setErrorMessage("");
     setNoticeMessage("");
+    setSelectedBackground("transparent");
+    setSelectedBackgroundColor("#ffffff");
+    setIsApplyingBackground(false);
   };
 
   const handleDownload = () => {
@@ -426,11 +698,19 @@ export function useRemoveBg(labels: RemoveBgLabels) {
   const handleOutputFormatChange = (value: RemoveBgOutputFormat) => {
     setImageState({
       outputFormat: value,
-      resultMimeType: value,
-      resultUrl: "",
-      status: state.imageBase64 ? "idle" : state.status,
     });
     setNoticeMessage("");
+  };
+
+  const handleBackgroundChange = (value: RemoveBgBackgroundId) => {
+    setSelectedBackground(value);
+    setErrorMessage("");
+  };
+
+  const handleBackgroundColorChange = (value: string) => {
+    setSelectedBackground("custom");
+    setSelectedBackgroundColor(value);
+    setErrorMessage("");
   };
 
   return {
@@ -440,7 +720,12 @@ export function useRemoveBg(labels: RemoveBgLabels) {
     imageName: state.imageName,
     outputFormat: state.outputFormat,
     resultUrl: state.resultUrl,
+    displayResultUrl: state.displayResultUrl,
+    selectedBackground,
+    selectedBackgroundColor,
+    backgroundOptions,
     isProcessing,
+    isApplyingBackground,
     progressValue,
     isSystemLimitReached,
     quotaStatus,
@@ -449,6 +734,8 @@ export function useRemoveBg(labels: RemoveBgLabels) {
     noticeMessage,
     handleFileChange,
     handleOutputFormatChange,
+    handleBackgroundChange,
+    handleBackgroundColorChange,
     handleRemoveBg,
     handleClear,
     handleDownload,

@@ -10,6 +10,18 @@ import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 export default function SiteHeader() {
   const router = useRouter();
   const { t, i18n } = useTranslation("common");
+  const convertImageLabel = i18n.language.startsWith("vi")
+    ? "Doi duoi anh"
+    : "Convert Image";
+  const portraitIdPhotoLabel = i18n.language.startsWith("vi")
+    ? "Anh the"
+    : "ID Photo";
+  const imageWatermarkLabel = i18n.language.startsWith("vi")
+    ? "Dong dau logo"
+    : "Watermark";
+  const blurBackgroundLabel = i18n.language.startsWith("vi")
+    ? "Lam mo nen"
+    : "Blur Background";
   const {
     apiKeyInput,
     hasCustomApiKey,
@@ -33,9 +45,24 @@ export default function SiteHeader() {
         href: "/ai-gen-prompt",
         label: normalizePromptLabel(t("header.nav.prompt")),
       },
-      { href: "/remove-bg", label: t("header.nav.removeBg") },
     ],
     [t]
+  );
+  const imageToolItems = useMemo(
+    () => [
+      { href: "/remove-bg", label: t("header.nav.removeBg") },
+      { href: "/convert-image", label: convertImageLabel },
+      { href: "/portrait-id-photo", label: portraitIdPhotoLabel },
+      { href: "/image-watermark", label: imageWatermarkLabel },
+      { href: "/blur-background", label: blurBackgroundLabel },
+    ],
+    [
+      blurBackgroundLabel,
+      convertImageLabel,
+      imageWatermarkLabel,
+      portraitIdPhotoLabel,
+      t,
+    ]
   );
   const developerToolItems = useMemo(
     () => [
@@ -45,12 +72,16 @@ export default function SiteHeader() {
     [t]
   );
   const aiToolsHref = "/ai-tools";
+  const imageToolsHref = "/image-tools";
   const developerHref = "/tool-developer";
   const navItems = useMemo(
     () => [{ href: "/", label: t("header.nav.home") }],
     [t]
   );
   const isAiToolsActive = aiToolItems.some(
+    (item) => activeHref === item.href || activeHref.startsWith(`${item.href}/`)
+  );
+  const isImageToolsActive = imageToolItems.some(
     (item) => activeHref === item.href || activeHref.startsWith(`${item.href}/`)
   );
   const isDeveloperToolsActive = developerToolItems.some((item) =>
@@ -71,7 +102,7 @@ export default function SiteHeader() {
         return pathname;
       }
 
-      const matchedNavItem = [...navItems, ...aiToolItems, ...developerToolItems].find(
+      const matchedNavItem = [...navItems, ...aiToolItems, ...imageToolItems, ...developerToolItems].find(
         (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
       );
 
@@ -97,7 +128,7 @@ export default function SiteHeader() {
       router.events.off("routeChangeComplete", syncActiveHref);
       router.events.off("hashChangeComplete", syncActiveHref);
     };
-  }, [aiToolItems, developerHref, developerToolItems, navItems, router]);
+  }, [aiToolItems, developerHref, developerToolItems, imageToolItems, navItems, router]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -406,6 +437,50 @@ export default function SiteHeader() {
 
               <li className="group relative">
                 <Link
+                  href={imageToolsHref}
+                  aria-current={activeHref === imageToolsHref ? "page" : undefined}
+                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium transition-all duration-200 xl:px-3.5 ${
+                    isImageToolsActive || activeHref === imageToolsHref
+                      ? "bg-sky-500 text-white shadow-sm shadow-sky-200"
+                      : "text-zinc-600 hover:bg-sky-50 hover:text-sky-700"
+                  }`}
+                  onClick={() => setActiveHref(imageToolsHref)}
+                >
+                  <span>{t("header.nav.imageTools")}</span>
+                  <span
+                    className={`text-[10px] leading-none ${
+                      isImageToolsActive || activeHref === imageToolsHref
+                        ? "text-white/80"
+                        : "text-sky-500"
+                    }`}
+                  >
+                    ▼
+                  </span>
+                </Link>
+
+                <div className="pointer-events-none absolute left-0 top-full z-50 h-3 w-full group-hover:pointer-events-auto" />
+                <div className="pointer-events-none absolute left-0 top-[calc(100%+0.75rem)] z-50 min-w-52 rounded-2xl border border-sky-100 bg-white p-1 opacity-0 shadow-[0_18px_50px_rgba(14,165,233,0.12)] transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100">
+                  {imageToolItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={activeHref === item.href ? "page" : undefined}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
+                        activeHref === item.href
+                          ? "bg-sky-50 text-sky-700"
+                          : "text-zinc-600 hover:bg-sky-50 hover:text-sky-700"
+                      }`}
+                      onClick={() => setActiveHref(item.href)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-xs uppercase opacity-60">Go</span>
+                    </Link>
+                  ))}
+                </div>
+              </li>
+
+              <li className="group relative">
+                <Link
                   href={aiToolsHref}
                   aria-current={activeHref === aiToolsHref ? "page" : undefined}
                   className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium transition-all duration-200 xl:px-3.5 ${
@@ -566,6 +641,41 @@ export default function SiteHeader() {
                   </Link>
                   <div className="mt-3 space-y-2">
                     {developerToolItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={
+                          activeHref === item.href ? "page" : undefined
+                        }
+                        className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
+                          activeHref === item.href
+                            ? "bg-sky-500 text-white"
+                            : "bg-white text-zinc-700 hover:bg-sky-100 hover:text-sky-700"
+                        }`}
+                        onClick={() => {
+                          setActiveHref(item.href);
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        <span>{item.label}</span>
+                        <span className="text-xs uppercase opacity-70">Go</span>
+                      </Link>
+                    ))}
+                  </div>
+                </li>
+                <li className="rounded-2xl border border-sky-100 bg-sky-50 p-3">
+                  <Link
+                    href={imageToolsHref}
+                    className="inline-flex text-xs font-semibold uppercase text-sky-500 hover:text-sky-700"
+                    onClick={() => {
+                      setActiveHref(imageToolsHref);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    {t("header.nav.imageTools")}
+                  </Link>
+                  <div className="mt-3 space-y-2">
+                    {imageToolItems.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}

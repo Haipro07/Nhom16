@@ -66,4 +66,9 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/tool-developer/rsa-encrypt",
   "/tool-developer/rsa-decrypt",
   "/remove-bg",
+  "/image-tools",
+  "/convert-image",
+  "/portrait-id-photo",
+  "/image-watermark",
+  "/blur-background",
 ] as const;

@@ -5,10 +5,11 @@
         "nav": {
             "home": "Home",
             "aiTools": "Tool AI",
+            "imageTools": "Tool Image",
             "speech": "AI Speech",
             "prompt": "AI Gen Promt",
             "developer": "Tools Developer",
-            "removeBg": "AI Remove BG"
+            "removeBg": "Remove BG"
         },
         "language": {
             "label": "Language",
@@ -60,7 +61,7 @@
         "badge": "Tool AI",
         "toolsLabel": "AI Functions",
         "title": "Free AI tools in one place to open the features you use most.",
-        "description": "This free page groups the main AI features of the app so you can quickly choose AI Speech, AI Gen Promt, or AI Remove BG in one place.",
+        "description": "This free page groups the main AI features of the app so you can quickly choose AI Speech, AI Gen Promt, or Remove BG in one place.",
         "noticeTitle": "Quick flow:",
         "noticeDescription": "Pick the right AI function, enter your data, and run it directly in the browser without going back to the home page.",
         "startLabel": "Start"
