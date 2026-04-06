@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useMemo,
   useRef,
@@ -32,6 +32,7 @@ export function PortraitIdPhotoStudio() {
   const isVietnamese = i18n.language.startsWith("vi");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const backgroundImageInputRef = useRef<HTMLInputElement | null>(null);
+  const outputFrameRef = useRef<HTMLDivElement | null>(null);
   const outputImageRef = useRef<HTMLImageElement | null>(null);
   const dragStateRef = useRef<{
     startY: number;
@@ -58,6 +59,7 @@ export function PortraitIdPhotoStudio() {
   const [scale, setScale] = useState(1);
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
+  const [outputPreviewScale, setOutputPreviewScale] = useState(1);
   const [outputFormat, setOutputFormat] =
     useState<BrowserImageOutputFormat>("image/jpeg");
   const [isRendering, setIsRendering] = useState(false);
@@ -73,7 +75,7 @@ export function PortraitIdPhotoStudio() {
     }
 
 
-    imageElement.style.transform = `translate(calc(-50% + ${nextOffsetX / 3}px), calc(-50% + ${nextOffsetY / 3}px)) scale(${scale})`;
+    imageElement.style.transform = `translate(calc(-50% + ${nextOffsetX * outputPreviewScale}px), calc(-50% + ${nextOffsetY * outputPreviewScale}px))`;
   };
 
   const outputAspectRatio = presetId === "3x4" ? "3 / 4" : "2 / 3";
@@ -201,6 +203,36 @@ export function PortraitIdPhotoStudio() {
       setIsDraggingOutput(false);
     };
   }, []);
+
+  useEffect(() => {
+    const frameElement = outputFrameRef.current;
+
+    if (!frameElement) {
+      return undefined;
+    }
+
+    const updatePreviewScale = () => {
+      const frameWidth = frameElement.getBoundingClientRect().width;
+      if (!frameWidth) {
+        return;
+      }
+
+      const preset = PRESET_OPTIONS[presetId];
+      setOutputPreviewScale(frameWidth / preset.width);
+    };
+
+    updatePreviewScale();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updatePreviewScale);
+      return () => window.removeEventListener('resize', updatePreviewScale);
+    }
+
+    const observer = new ResizeObserver(updatePreviewScale);
+    observer.observe(frameElement);
+
+    return () => observer.disconnect();
+  }, [presetId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -389,8 +421,8 @@ export function PortraitIdPhotoStudio() {
       currentDragState.frameId = null;
       const deltaY = currentDragState.lastClientY - currentDragState.startY;
       const deltaX = currentDragState.lastClientX - currentDragState.startX;
-      const nextOffsetY = currentDragState.startOffsetY + deltaY * 3;
-      const nextOffsetX = currentDragState.startOffsetX + deltaX * 3;
+      const nextOffsetY = currentDragState.startOffsetY + deltaY / outputPreviewScale;
+      const nextOffsetX = currentDragState.startOffsetX + deltaX / outputPreviewScale;
 
       applyOutputTransform(nextOffsetX, nextOffsetY);
     });
@@ -411,8 +443,8 @@ export function PortraitIdPhotoStudio() {
     const finalClientY = clientY ?? dragState.lastClientY;
     const deltaX = finalClientX - dragState.startX;
     const deltaY = finalClientY - dragState.startY;
-    const nextOffsetX = dragState.startOffsetX + deltaX * 3;
-    const nextOffsetY = dragState.startOffsetY + deltaY * 3;
+    const nextOffsetX = dragState.startOffsetX + deltaX / outputPreviewScale;
+    const nextOffsetY = dragState.startOffsetY + deltaY / outputPreviewScale;
 
     applyOutputTransform(nextOffsetX, nextOffsetY);
     dragStateRef.current = null;
@@ -422,7 +454,7 @@ export function PortraitIdPhotoStudio() {
   };
 
   const handleOutputPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!sourcePreviewUrl) return;
+    if (!resultUrl) return;
     event.preventDefault();
     startOutputDrag(event.clientX, event.clientY);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -667,7 +699,7 @@ export function PortraitIdPhotoStudio() {
                   <input
                     type="range"
                     min="0.8"
-                    max="5.0"
+                    max="10.0"
                     step="0.01"
                     value={scale}
                     onChange={(event) => setScale(Number(event.target.value))}
@@ -783,15 +815,16 @@ export function PortraitIdPhotoStudio() {
 
             <div
               className={`mt-5 flex items-center justify-center overflow-hidden border border-white/10 bg-white/5 p-4 ${
-                sourcePreviewUrl
+                resultUrl
                   ? isDraggingOutput
                     ? "cursor-grabbing"
                     : "cursor-grab"
                   : ""
               }`}
             >
-              {sourcePreviewUrl ? (
+              {resultUrl ? (
                 <div
+                  ref={outputFrameRef}
                   className="relative mx-auto w-full max-w-[22rem] overflow-hidden select-none touch-none sm:max-w-[24rem]"
                   style={{ aspectRatio: outputAspectRatio }}
                   onPointerDown={handleOutputPointerDown}
@@ -812,15 +845,15 @@ export function PortraitIdPhotoStudio() {
                       style={{ backgroundColor }}
                     />
                   )}
-                  {sourcePreviewUrl ? (
+                  {resultUrl ? (
                     <img
                       ref={outputImageRef}
-                      src={sourcePreviewUrl}
+                      src={resultUrl}
                       alt={labels.resultLabel}
                       draggable={false}
                       className="pointer-events-none absolute left-1/2 top-1/2 h-full w-full max-w-none object-contain select-none"
                       style={{
-                        transform: `translate(calc(-50% + ${offsetX / 3}px), calc(-50% + ${offsetY / 3}px)) scale(${scale})`,
+                        transform: `translate(calc(-50% + ${offsetX * outputPreviewScale}px), calc(-50% + ${offsetY * outputPreviewScale}px))`,
                       }}
                     />
                   ) : null}
@@ -884,6 +917,8 @@ export function PortraitIdPhotoStudio() {
     </div>
   );
 }
+
+
 
 
 

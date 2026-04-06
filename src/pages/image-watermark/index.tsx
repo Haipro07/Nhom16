@@ -12,10 +12,12 @@ export default function ImageWatermarkPage() {
   const isVietnamese = i18n.language.startsWith("vi");
   const locale = normalizeLocale(i18n.language);
   const pageUrl = getAbsoluteUrl(getLocalizedPathname("/image-watermark", locale));
-  const title = isVietnamese ? "Dong dau logo va watermark" : "Watermark / Logo Stamp";
+  const title = isVietnamese
+    ? "Dong dau logo va watermark"
+    : "Watermark / Logo Stamp";
   const description = isVietnamese
-    ? "Dong dau logo hoac watermark text len anh, chinh vi tri va do trong suot ngay tren web."
-    : "Stamp a logo or text watermark onto images, adjust position and opacity, and export the result directly in the browser.";
+    ? "Dong dau logo hoac watermark text len anh, chinh vi tri, kich thuoc va do trong suot ngay tren web."
+    : "Stamp a logo or text watermark onto images, adjust position, size, and opacity, and export the result directly in the browser.";
 
   return (
     <>
@@ -27,7 +29,11 @@ export default function ImageWatermarkPage() {
           "logo watermark",
           "watermark image online",
           "add logo to photo",
+          "text watermark",
+          "watermark maker",
+          "watermark editor",
           "dong dau anh",
+          "dong dau logo online",
         ]}
         schema={[
           {
@@ -37,6 +43,64 @@ export default function ImageWatermarkPage() {
             description,
             url: pageUrl,
             inLanguage: locale === "vi" ? "vi-VN" : "en",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: `${SITE_NAME} Watermark`,
+            description,
+            url: pageUrl,
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "Text watermark and logo watermark",
+              "Adjustable opacity and position",
+              "Browser-based export",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            name: title,
+            description,
+            totalTime: "PT2M",
+            step: [
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai anh len" : "Upload an image",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Them text hoac logo" : "Add text or a logo",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai file da dong dau" : "Download the stamped image",
+              },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: getAbsoluteUrl(getLocalizedPathname("/", locale)),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: title,
+                item: pageUrl,
+              },
+            ],
           },
         ]}
       />

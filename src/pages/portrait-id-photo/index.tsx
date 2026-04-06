@@ -14,10 +14,12 @@ export default function PortraitIdPhotoPage() {
   const pageUrl = getAbsoluteUrl(
     getLocalizedPathname("/portrait-id-photo", locale),
   );
-  const title = isVietnamese ? "Anh chan dung sang anh the" : "Portrait To ID Photo";
+  const title = isVietnamese
+    ? "Anh chan dung sang anh the"
+    : "Portrait To ID Photo";
   const description = isVietnamese
-    ? "Chuyen anh chan dung thanh anh the 3x4 hoac 4x6, doi nen va xuat file ngay tren trinh duyet."
-    : "Turn portrait photos into 3x4 or 4x6 ID photos, change the background color, and export the file directly in the browser.";
+    ? "Chuyen anh chan dung thanh anh the 3x4 hoac 4x6, canh lai khung, doi nen va xuat file ngay tren trinh duyet."
+    : "Turn portrait photos into 3x4 or 4x6 ID photos, adjust the framing, change the background, and export the file directly in the browser.";
 
   return (
     <>
@@ -26,11 +28,15 @@ export default function PortraitIdPhotoPage() {
         description={description}
         keywords={[
           "portrait to id photo",
+          "portrait to passport photo",
           "id photo maker",
           "3x4 photo",
           "4x6 photo",
           "passport photo editor",
+          "id photo online",
+          "photo crop tool",
           "anh the online",
+          "anh chan dung sang anh the",
         ]}
         schema={[
           {
@@ -40,6 +46,64 @@ export default function PortraitIdPhotoPage() {
             description,
             url: pageUrl,
             inLanguage: locale === "vi" ? "vi-VN" : "en",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: `${SITE_NAME} Portrait ID Photo`,
+            description,
+            url: pageUrl,
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "3x4 and 4x6 ID photo export",
+              "Browser-based portrait cropping",
+              "Solid color and background image support",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            name: title,
+            description,
+            totalTime: "PT2M",
+            step: [
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai anh chan dung len" : "Upload a portrait photo",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Can le va chon ty le" : "Adjust the crop and choose the ratio",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai anh the ve may" : "Download the ID photo",
+              },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: getAbsoluteUrl(getLocalizedPathname("/", locale)),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: title,
+                item: pageUrl,
+              },
+            ],
           },
         ]}
       />

@@ -27,7 +27,10 @@ export default function BlurBackgroundPage() {
           "portrait blur",
           "background blur photo",
           "focus blur tool",
+          "blur image online",
+          "photo background blur",
           "lam mo nen anh",
+          "lam mo background online",
         ]}
         schema={[
           {
@@ -37,6 +40,64 @@ export default function BlurBackgroundPage() {
             description,
             url: pageUrl,
             inLanguage: locale === "vi" ? "vi-VN" : "en",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: `${SITE_NAME} Blur Background`,
+            description,
+            url: pageUrl,
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            featureList: [
+              "Adjustable blur focus area",
+              "Portrait background blur",
+              "Browser-based image editing",
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            name: title,
+            description,
+            totalTime: "PT2M",
+            step: [
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai anh chan dung len" : "Upload a portrait image",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Dieu chinh vung focus" : "Adjust the focus area",
+              },
+              {
+                "@type": "HowToStep",
+                name: isVietnamese ? "Tai ket qua ve may" : "Download the blurred result",
+              },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: getAbsoluteUrl(getLocalizedPathname("/", locale)),
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: title,
+                item: pageUrl,
+              },
+            ],
           },
         ]}
       />

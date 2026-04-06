@@ -131,6 +131,20 @@ export default function ToolDeveloperToolPage({
         </div>
       </section>
 
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-6 sm:px-5 sm:pb-8">
+        <div className="max-w-3xl">
+          <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
+            {parentLabel}
+          </p>
+          <h1 className="mt-5 text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
+            {seoTitle}
+          </h1>
+          <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
+            {seoDescription}
+          </p>
+        </div>
+      </section>
+
       <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
         {tool === "rsa-key-generator" ? (
           <RsaKeyGeneratorStudio />
