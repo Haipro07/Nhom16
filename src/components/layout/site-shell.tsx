@@ -11,7 +11,7 @@ type SiteShellProps = {
 export default function SiteShell({ children }: SiteShellProps) {
   return (
     <SiteApiKeyProvider>
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f7f7f7,_#e9eef5_45%,_#ffffff_100%)] text-zinc-950">
+      <div className="min-h-screen bg-green-100 text-white">
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

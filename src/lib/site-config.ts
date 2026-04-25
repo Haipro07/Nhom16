@@ -1,4 +1,4 @@
-export const SITE_NAME = "AI Agent";
+export const SITE_NAME = "AI Unest";
 
 export function getSiteUrl() {
   const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -15,4 +15,3 @@ export function getAbsoluteUrl(pathname = "/") {
 
   return `${getSiteUrl()}${normalizedPath === "/" ? "" : normalizedPath}`;
 }
-

@@ -166,7 +166,8 @@ export default function handler(
       default:
         return res.status(400).json({ error: "Unsupported operation." });
     }
-  } catch {
+  } catch (error) {
+    console.error("RSA operation failed:", error); // Log the actual error for debugging
     return res.status(500).json({
       error: "Could not complete the RSA operation right now.",
     });

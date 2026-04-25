@@ -9,7 +9,6 @@ export const AI_DEVELOPER_TOOL_SLUGS = [
   "rsa-sign",
   "rsa-verify",
   "rsa-encrypt",
-  "rsa-decrypt",
 ] as const;
 
 export type AiDeveloperToolSlug = (typeof AI_DEVELOPER_TOOL_SLUGS)[number];
@@ -42,7 +41,6 @@ export function getAiDeveloperOutputLabel(slug: AiDeveloperToolSlug) {
       return "PEM";
     case "rsa-sign":
     case "rsa-encrypt":
-    case "rsa-decrypt":
       return "Output";
     case "rsa-verify":
       return "Verification";
@@ -67,7 +65,7 @@ export function getAiDeveloperDefaultInput(slug: AiDeveloperToolSlug) {
   if (slug === "yaml-to-json") {
     return `project: ai-agent-app
 team:
-  name: XUXU
+  name: CIM
   active: true
 features:
   - speech
@@ -100,7 +98,7 @@ stats:
   return `{
   "project": "ai-agent-app",
   "team": {
-    "name": "XUXU",
+    "name": "CIM",
     "active": true
   },
   "features": ["speech", "prompt", "remove-bg", "developer"],

@@ -37,19 +37,14 @@ export default function ToolTransformPage() {
           "typescript to default value online",
           "default value generator from typescript",
           "typescript default value generator",
-          "json to string online",
           "json stringify online",
           "convert json to string",
           "json to yaml online",
           "yaml to json online",
           "json formatter online",
-          "developer tools online",
-          "developer converter online",
           "json converter online",
           "yaml converter online",
           "api data formatter",
-          "config converter",
-          "online coding tools",
           "web developer tools",
           "json pretty print online",
           "JSON to YAML",
@@ -82,15 +77,15 @@ export default function ToolTransformPage() {
         ]}
       />
 
-      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,197,94,0.16),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.22),_transparent_36%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(139,92,246,0.16),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.22),_transparent_36%)]" />
 
       <section
         ref={studioSectionRef}
         className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10"
       >
-        <div className="mb-5 rounded-[2rem] border border-sky-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(14,165,233,0.12)] backdrop-blur sm:p-8">
+        <div className="mb-5 rounded-[2rem] border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
+            <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-600">
               {t("aiDeveloper.toolsLabel")}
             </p>
             <h1 className="mt-5 text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
@@ -99,7 +94,7 @@ export default function ToolTransformPage() {
             <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
               {t("aiDeveloper.transformPageDescription")}
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-sky-200 bg-sky-50 px-5 py-4 text-sm leading-7 text-sky-950">
+            <div className="mt-6 rounded-[1.5rem] border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
               <span className="font-semibold">
                 {t("aiDeveloper.transformNoticeTitle")}
               </span>{" "}
@@ -109,13 +104,13 @@ export default function ToolTransformPage() {
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-sky-600"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-violet-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-violet-600"
               >
                 {t("aiDeveloper.startLabel")}
               </button>
               <Link
                 href="/tool-developer"
-                className="inline-flex items-center justify-center rounded-full border border-sky-100 bg-white px-5 py-3 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50"
+                className="inline-flex items-center justify-center rounded-full border border-violet-100 bg-white px-5 py-3 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-50"
               >
                 {t("header.nav.developer")}
               </Link>
@@ -123,9 +118,9 @@ export default function ToolTransformPage() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-sky-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(14,165,233,0.10)] backdrop-blur sm:p-5">
+        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
-            <p className="inline-flex rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-xs font-semibold uppercase text-sky-600">
+            <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-600">
               {t("aiDeveloper.toolsLabel")}
             </p>
           </div>
@@ -134,9 +129,9 @@ export default function ToolTransformPage() {
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="group rounded-[1.6rem] border border-sky-100 bg-white p-5 shadow-[0_18px_60px_rgba(14,165,233,0.08)] transition-all hover:-translate-y-1 hover:border-sky-200"
+                className="group rounded-[1.6rem] border border-violet-100 bg-white p-5 shadow-[0_18px_60px_rgba(139,92,246,0.08)] transition-all hover:-translate-y-1 hover:border-violet-200"
               >
-                <p className="text-xs font-semibold uppercase text-sky-500">
+                <p className="text-xs font-semibold uppercase text-violet-500">
                   {`${tool.inputLabel} -> ${tool.outputLabel}`}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-zinc-950">
@@ -145,7 +140,7 @@ export default function ToolTransformPage() {
                 <p className="mt-3 text-sm leading-7 text-zinc-600">
                   {tool.description}
                 </p>
-                <div className="mt-4 inline-flex items-center text-sm font-semibold text-sky-700 transition-transform group-hover:translate-x-1">
+                <div className="mt-4 inline-flex items-center text-sm font-semibold text-violet-700 transition-transform group-hover:translate-x-1">
                   {t("aiDeveloper.openToolLabel")}
                 </div>
               </Link>

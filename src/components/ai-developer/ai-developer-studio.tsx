@@ -130,135 +130,102 @@ async function transformTypescriptToDefaultValue(value: string) {
       return null;
     }
 
-    if (node.kind === ts.SyntaxKind.StringKeyword) {
-      return "";
-    }
-
-    if (
-      node.kind === ts.SyntaxKind.NumberKeyword ||
-      node.kind === ts.SyntaxKind.BigIntKeyword
-    ) {
-      return 0;
-    }
-
-    if (node.kind === ts.SyntaxKind.BooleanKeyword) {
-      return false;
-    }
-
-    if (
-      node.kind === ts.SyntaxKind.NullKeyword ||
-      node.kind === ts.SyntaxKind.UndefinedKeyword ||
-      node.kind === ts.SyntaxKind.VoidKeyword ||
-      node.kind === ts.SyntaxKind.NeverKeyword ||
-      node.kind === ts.SyntaxKind.UnknownKeyword
-    ) {
-      return null;
-    }
-
-    if (
-      node.kind === ts.SyntaxKind.AnyKeyword ||
-      node.kind === ts.SyntaxKind.ObjectKeyword
-    ) {
-      return {};
-    }
-
-    if (ts.isArrayTypeNode(node) || ts.isTupleTypeNode(node)) {
-      return [];
-    }
-
-    if (ts.isParenthesizedTypeNode(node)) {
-      return buildFromTypeNode(node.type, seen);
-    }
-
-    if (ts.isTypeLiteralNode(node)) {
-      return buildFromTypeLiteral(node, seen);
-    }
-
-    if (ts.isLiteralTypeNode(node)) {
-      const literal = node.literal;
-
-      if (ts.isStringLiteral(literal)) {
-        return literal.text;
-      }
-
-      if (ts.isNumericLiteral(literal)) {
-        return Number(literal.text);
-      }
-
-      if (literal.kind === ts.SyntaxKind.TrueKeyword) {
-        return true;
-      }
-
-      if (literal.kind === ts.SyntaxKind.FalseKeyword) {
+    switch (node.kind) {
+      case ts.SyntaxKind.StringKeyword:
+        return "";
+      case ts.SyntaxKind.NumberKeyword:
+      case ts.SyntaxKind.BigIntKeyword:
+        return 0;
+      case ts.SyntaxKind.BooleanKeyword:
         return false;
+      case ts.SyntaxKind.NullKeyword:
+      case ts.SyntaxKind.UndefinedKeyword:
+      case ts.SyntaxKind.VoidKeyword:
+      case ts.SyntaxKind.NeverKeyword:
+      case ts.SyntaxKind.UnknownKeyword:
+        return null;
+      case ts.SyntaxKind.AnyKeyword:
+      case ts.SyntaxKind.ObjectKeyword:
+        return {};
+      case ts.SyntaxKind.ArrayType:
+      case ts.SyntaxKind.TupleType:
+        return [];
+      case ts.SyntaxKind.ParenthesizedType:
+        return buildFromTypeNode((node as import("typescript").ParenthesizedTypeNode).type, seen);
+      case ts.SyntaxKind.TypeLiteral:
+        return buildFromTypeLiteral(node as TsTypeLiteralNode, seen);
+      case ts.SyntaxKind.LiteralType: {
+        const literal = (node as import("typescript").LiteralTypeNode).literal;
+        if (ts.isStringLiteral(literal)) {
+          return literal.text;
+        }
+        if (ts.isNumericLiteral(literal)) {
+          return Number(literal.text);
+        }
+        if (literal.kind === ts.SyntaxKind.TrueKeyword) {
+          return true;
+        }
+        if (literal.kind === ts.SyntaxKind.FalseKeyword) {
+          return false;
+        }
+        return null;
       }
+      case ts.SyntaxKind.UnionType: {
+        const unionNode = node as import("typescript").UnionTypeNode;
+        const preferredNode = unionNode.types.find(
+          (typeNode) =>
+            !(
+              typeNode.kind === ts.SyntaxKind.UndefinedKeyword ||
+              typeNode.kind === ts.SyntaxKind.NullKeyword
+            )
+        );
+        return buildFromTypeNode(preferredNode ?? unionNode.types[0], seen);
+      }
+      case ts.SyntaxKind.IntersectionType: {
+        const intersectionNode = node as import("typescript").IntersectionTypeNode;
+        return intersectionNode.types.reduce<Record<string, unknown>>((accumulator, typeNode) => {
+          const nextValue = buildFromTypeNode(typeNode, seen);
+          if (
+            nextValue &&
+            typeof nextValue === "object" &&
+            !Array.isArray(nextValue)
+          ) {
+            Object.assign(accumulator, nextValue);
+          }
+          return accumulator;
+        }, {});
+      }
+      case ts.SyntaxKind.TypeOperator:
+        return buildFromTypeNode((node as import("typescript").TypeOperatorNode).type, seen);
+      case ts.SyntaxKind.TypeReference: {
+        const typeReferenceNode = node as import("typescript").TypeReferenceNode;
+        const typeName = typeReferenceNode.typeName.getText(sourceFile);
 
-      return null;
-    }
-
-    if (ts.isUnionTypeNode(node)) {
-      const preferredNode = node.types.find(
-        (typeNode) =>
-          !(
-            typeNode.kind === ts.SyntaxKind.UndefinedKeyword ||
-            typeNode.kind === ts.SyntaxKind.NullKeyword
-          )
-      );
-
-      return buildFromTypeNode(preferredNode ?? node.types[0], seen);
-    }
-
-    if (ts.isIntersectionTypeNode(node)) {
-      return node.types.reduce<Record<string, unknown>>((accumulator, typeNode) => {
-        const nextValue = buildFromTypeNode(typeNode, seen);
-
+        if (typeName === "Array" || typeName === "ReadonlyArray") {
+          return [];
+        }
         if (
-          nextValue &&
-          typeof nextValue === "object" &&
-          !Array.isArray(nextValue)
+          typeName === "Partial" ||
+          typeName === "Required" ||
+          typeName === "Readonly" ||
+          typeName === "Pick" ||
+          typeName === "Omit"
         ) {
-          Object.assign(accumulator, nextValue);
+          return buildFromTypeNode(typeReferenceNode.typeArguments?.[0], seen);
+        }
+        if (typeName === "Record") {
+          return {};
         }
 
-        return accumulator;
-      }, {});
+        const referencedDeclaration = declarations.get(typeName);
+        if (referencedDeclaration) {
+          return buildFromDeclaration(referencedDeclaration, seen);
+        }
+        return null;
+      }
+      default:
+        return null;
     }
-
-    if (ts.isTypeOperatorNode(node)) {
-      return buildFromTypeNode(node.type, seen);
-    }
-
-    if (ts.isTypeReferenceNode(node)) {
-      const typeName = node.typeName.getText(sourceFile);
-
-      if (typeName === "Array" || typeName === "ReadonlyArray") {
-        return [];
-      }
-
-      if (
-        typeName === "Partial" ||
-        typeName === "Required" ||
-        typeName === "Readonly" ||
-        typeName === "Pick" ||
-        typeName === "Omit"
-      ) {
-        return buildFromTypeNode(node.typeArguments?.[0], seen);
-      }
-
-      if (typeName === "Record") {
-        return {};
-      }
-
-      const referencedDeclaration = declarations.get(typeName);
-
-      if (referencedDeclaration) {
-        return buildFromDeclaration(referencedDeclaration, seen);
-      }
-
-      return null;
-    }
-
-    return null;
   };
 
   const getPropertyName = (name: TsPropertyName | undefined) => {
@@ -388,8 +355,8 @@ export function AiDeveloperStudio({ slug }: AiDeveloperStudioProps) {
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-      <section className="rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
+    <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]"> 
+      <section className="rounded-4xl border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
         <div className="flex items-start justify-between gap-4 border-b border-sky-100 pb-4">
           <div>
             <p className="text-xs font-semibold uppercase text-sky-500">
@@ -412,11 +379,11 @@ export function AiDeveloperStudio({ slug }: AiDeveloperStudioProps) {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           spellCheck={false}
-          className="scrollbar-hidden mt-5 h-[56rem] w-full resize-none overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-sky-50 outline-none transition-colors focus:border-sky-300"
+          className="scrollbar-hidden mt-5 h-224 w-full resize-none overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-sky-50 outline-none transition-colors focus:border-sky-300"
         />
       </section>
 
-      <section className="relative rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
+      <section className="relative rounded-4xl border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
         {copyNotice ? (
           <div className="pointer-events-none absolute right-5 top-5 z-10 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white shadow-[0_12px_30px_rgba(16,185,129,0.28)]">
             {copyNotice}
@@ -450,11 +417,11 @@ export function AiDeveloperStudio({ slug }: AiDeveloperStudioProps) {
           ) : null}
         </div>
 
-        <div className="scrollbar-hidden mt-5 h-[56rem] overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100">
+        <div className="scrollbar-hidden mt-5 h-224 overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100">
           {isPending ? (
             <p className="text-zinc-400">{t("aiDeveloper.transformLoadingLabel")}</p>
-          ) : output ? (
-            <pre className="whitespace-pre-wrap break-words">{output}</pre>
+          ) : output ? ( 
+            <pre className="whitespace-pre-wrap wrap-break-word">{output}</pre>
           ) : error ? (
             <p className="text-rose-300">{error}</p>
           ) : (

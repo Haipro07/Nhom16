@@ -58,11 +58,6 @@ export function getRsaToolCards(t: Translate): RsaToolCard[] {
       title: t("aiDeveloper.optionRsaEncryptTitle"),
       description: t("aiDeveloper.optionRsaEncryptDescription"),
     },
-    {
-      href: "/tool-developer/rsa-decrypt",
-      title: t("aiDeveloper.optionRsaDecryptTitle"),
-      description: t("aiDeveloper.optionRsaDecryptDescription"),
-    },
   ];
 }
 

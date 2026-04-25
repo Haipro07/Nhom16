@@ -137,6 +137,40 @@ async function requestReviewChunk(apiKey: string, prompt: string) {
   };
 }
 
+/**
+ * Orchestrates the Gemini API call for prompt review, including handling continuation.
+ * @param {string} apiKey The Gemini API key.
+ * @param {string} prompt The prompt to review.
+ * @param {string} locale The locale for prompt construction.
+ * @returns {Promise<string>} The full review text.
+ * @throws {Error} If the review text is empty or API call fails.
+ */
+async function getGeminiReview(
+  apiKey: string,
+  prompt: string,
+  locale: string,
+): Promise<string> {
+  const normalizedLocale = normalizeLocale(locale);
+
+  const initialChunk = await requestReviewChunk(
+    apiKey,
+    buildReviewPrompt(prompt.trim(), normalizedLocale),
+  );
+
+  let reviewText = initialChunk.text ?? "";
+  if (!reviewText) {
+    throw new Error("Review text is empty from AI.");
+  }
+
+  if (initialChunk.finishReason === "MAX_TOKENS") {
+    const continuationChunk = await requestReviewChunk(apiKey, buildContinuationPrompt(reviewText, normalizedLocale));
+    if (continuationChunk.text) {
+      reviewText = [reviewText, continuationChunk.text].join("\n").trim();
+    }
+  }
+  return reviewText;
+}
+
 export const config = {
   api: {
     bodyParser: {
@@ -187,33 +221,12 @@ export default async function handler(
 
     if (shouldEnforceUsage && !usage.allowed) {
       return res.status(429).json({
-        error:
-          "You have used all 5 system-key checks. Add a personal API key to continue.",
+        error: `You have used all ${usage.limit} system-key checks. Add a personal API key to continue.`,
         usage,
       });
     }
 
-    const initialChunk = await requestReviewChunk(
-      apiKey,
-      buildReviewPrompt(prompt.trim(), normalizedLocale),
-    );
-
-    let reviewText = initialChunk.text ?? "";
-
-    if (!reviewText) {
-      return res.status(502).json({ error: "Review text is empty." });
-    }
-
-    if (initialChunk.finishReason === "MAX_TOKENS") {
-      const continuationChunk = await requestReviewChunk(
-        apiKey,
-        buildContinuationPrompt(reviewText, normalizedLocale),
-      );
-
-      if (continuationChunk.text) {
-        reviewText = `${reviewText}\n${continuationChunk.text}`.trim();
-      }
-    }
+    const reviewText = await getGeminiReview(apiKey, prompt, normalizedLocale);
 
     return res.status(200).json({
       review: reviewText,

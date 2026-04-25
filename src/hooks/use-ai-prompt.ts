@@ -230,20 +230,6 @@ export function useAiPrompt() {
         },
       },
       {
-        id: "image",
-        title: t("aiPrompt.presetImageTitle"),
-        description: t("aiPrompt.presetImageDescription"),
-        values: {
-          role: t("aiPrompt.presetImageRole"),
-          task: t("aiPrompt.presetImageTask"),
-          audience: t("aiPrompt.presetImageAudience"),
-          tone: t("aiPrompt.presetImageTone"),
-          format: t("aiPrompt.presetImageFormat"),
-          context: t("aiPrompt.presetImageContext"),
-          constraints: t("aiPrompt.presetImageConstraints"),
-        },
-      },
-      {
         id: "social",
         title: t("aiPrompt.presetSocialTitle"),
         description: t("aiPrompt.presetSocialDescription"),

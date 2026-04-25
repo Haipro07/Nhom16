@@ -40,19 +40,6 @@ const LEGACY_TABLES: LegacyTableConfig[] = [
         updated_at = CURRENT_TIMESTAMP
     `,
   },
-  {
-    fileName: "remove-bg.sqlite",
-    sourceTable: "remove_bg_usage",
-    usedColumn: "used_count",
-    insertSql: `
-      INSERT INTO remove_bg_usage (ip, usage_date, used_count, created_at, updated_at)
-      VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-      ON CONFLICT(ip, usage_date)
-      DO UPDATE SET
-        used_count = MAX(used_count, excluded.used_count),
-        updated_at = CURRENT_TIMESTAMP
-    `,
-  },
 ];
 
 let database: Database.Database | null = null;
@@ -70,15 +57,6 @@ function createSchema(db: Database.Database) {
     );
 
     CREATE TABLE IF NOT EXISTS ai_prompt_review_usage (
-      ip TEXT NOT NULL,
-      usage_date TEXT NOT NULL,
-      used_count INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY (ip, usage_date)
-    );
-
-    CREATE TABLE IF NOT EXISTS remove_bg_usage (
       ip TEXT NOT NULL,
       usage_date TEXT NOT NULL,
       used_count INTEGER NOT NULL DEFAULT 0,

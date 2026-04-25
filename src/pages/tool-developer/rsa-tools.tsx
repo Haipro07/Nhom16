@@ -38,21 +38,13 @@ export default function RsaToolsPage() {
         description={t("aiDeveloper.rsaPageDescription")}
         keywords={[
           "rsa tools",
-          "free rsa tools",
           "rsa tools online",
           "rsa key generator online",
-          "rsa sign online",
-          "rsa verify online",
           "rsa encrypt online",
-          "rsa decrypt online",
           "generate rsa key pair online",
           "rsa private public key generator",
           "rsa key generator",
-          "tao rsa key",
-          "ky rsa",
-          "xac minh rsa",
           "ma hoa rsa",
-          "giai ma rsa",
         ]}
         schema={[
           {
@@ -82,12 +74,12 @@ export default function RsaToolsPage() {
         ]}
       />
 
-      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.18),_transparent_36%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(139,92,246,0.18),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.18),_transparent_36%)]" />
 
       <section className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10">
-        <div className="rounded-[2rem] border border-emerald-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(16,185,129,0.12)] backdrop-blur sm:p-8">
+        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
           <div className="max-w-3xl">
-            <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
+            <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-700">
               {t("aiDeveloper.rsaToolsLabel")}
             </p>
             <h1 className="mt-5 text-4xl font-semibold uppercase leading-tight text-zinc-950 sm:text-5xl">
@@ -96,7 +88,7 @@ export default function RsaToolsPage() {
             <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
               {t("aiDeveloper.rsaPageDescription")}
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm leading-7 text-emerald-950">
+            <div className="mt-6 rounded-[1.5rem] border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
               <span className="font-semibold">
                 {t("aiDeveloper.rsaToolsLabel")}:
               </span>{" "}
@@ -106,13 +98,13 @@ export default function RsaToolsPage() {
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
+                className="inline-flex cursor-pointer items-center justify-center rounded-full bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-violet-700"
               >
                 {t("aiDeveloper.startLabel")}
               </button>
               <Link
                 href="/tool-developer/tool-transform"
-                className="inline-flex items-center justify-center rounded-full border border-sky-100 bg-white px-5 py-3 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50"
+                className="inline-flex items-center justify-center rounded-full border border-violet-100 bg-white px-5 py-3 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-50"
               >
                 {t("aiDeveloper.toolsLabel")}
               </Link>
@@ -125,9 +117,9 @@ export default function RsaToolsPage() {
         ref={toolsSectionRef}
         className="mx-auto w-full max-w-[88rem] px-3 pb-5 sm:px-5 sm:pb-7"
       >
-        <div className="rounded-[2rem] border border-emerald-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(34,197,94,0.10)] backdrop-blur sm:p-5">
+        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
-            <p className="inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase text-emerald-700">
+            <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-700">
               {t("aiDeveloper.rsaToolsLabel")}
             </p>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-600">
@@ -139,9 +131,9 @@ export default function RsaToolsPage() {
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="group rounded-[1.6rem] border border-emerald-100 bg-white p-5 shadow-[0_18px_60px_rgba(34,197,94,0.08)] transition-all hover:-translate-y-1 hover:border-emerald-200"
+                className="group rounded-[1.6rem] border border-violet-100 bg-white p-5 shadow-[0_18px_60px_rgba(139,92,246,0.08)] transition-all hover:-translate-y-1 hover:border-violet-200"
               >
-                <p className="text-xs font-semibold uppercase text-emerald-600">
+                <p className="text-xs font-semibold uppercase text-violet-600">
                   RSA
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-zinc-950">
@@ -150,7 +142,7 @@ export default function RsaToolsPage() {
                 <p className="mt-3 text-sm leading-7 text-zinc-600">
                   {tool.description}
                 </p>
-                <div className="mt-4 inline-flex items-center text-sm font-semibold text-emerald-700 transition-transform group-hover:translate-x-1">
+                <div className="mt-4 inline-flex items-center text-sm font-semibold text-violet-700 transition-transform group-hover:translate-x-1">
                   {t("aiDeveloper.openToolLabel")}
                 </div>
               </Link>

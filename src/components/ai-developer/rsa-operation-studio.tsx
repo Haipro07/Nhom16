@@ -33,10 +33,7 @@ type SignatureAlgorithm =
 type EncryptionAlgorithm =
   | "pkcs1"
   | "oaep-sha1"
-  | "oaep-sha224"
-  | "oaep-sha256"
-  | "oaep-sha384"
-  | "oaep-sha512";
+  | "oaep-sha224" | "oaep-sha256" | "oaep-sha384" | "oaep-sha512";
 
 type OperationResponse = {
   output?: string;
@@ -54,6 +51,9 @@ type SavedRsaDecryptPreset = {
   outputEncoding: DataEncoding;
   encryptionAlgorithm: EncryptionAlgorithm;
   savedAt: string;
+  output?: string;
+  valid?: boolean;
+  error?: string;
 };
 
 const DATA_ENCODINGS: DataEncoding[] = ["utf8", "hex", "base64"];
@@ -75,7 +75,8 @@ const ENCRYPTION_ALGORITHMS: EncryptionAlgorithm[] = [
   "oaep-sha384",
   "oaep-sha512",
 ];
-const RSA_DECRYPT_PRESETS_STORAGE_KEY = "ai_agent_rsa_decrypt_presets";
+
+const RSA_DECRYPT_PRESETS_STORAGE_KEY = "rsa-decrypt-presets";
 
 type Props = {
   mode: RsaOperationMode;
@@ -405,25 +406,22 @@ export function RsaOperationStudio({ mode }: Props) {
       return;
     }
 
-    const timeoutId = window.setTimeout(() => {
-      try {
-        const rawValue =
-          window.localStorage.getItem(RSA_DECRYPT_PRESETS_STORAGE_KEY) ?? "[]";
-        const parsedValue = JSON.parse(rawValue) as unknown;
+    try {
+      const rawValue =
+        window.localStorage.getItem(RSA_DECRYPT_PRESETS_STORAGE_KEY) ?? "[]";
+      const parsedValue = JSON.parse(rawValue) as unknown;
 
-        if (!Array.isArray(parsedValue)) {
-          return;
-        }
+      if (!Array.isArray(parsedValue)) {
+        return;
+      }
 
-    const nextPresets = parsedValue.filter(isSavedPreset);
-    setSavedPresets(nextPresets);
-    setSelectedPresetId("");
-  } catch {
-    setSavedPresets([]);
-  }
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
+      const nextPresets = parsedValue.filter(isSavedPreset);
+      setSavedPresets(nextPresets);
+      setSelectedPresetId("");
+    } catch {
+      // Handle parsing errors or corrupted data in localStorage
+      setSavedPresets([]);
+    }
   }, [isDecryptMode]);
 
   useEffect(() => {
@@ -508,7 +506,7 @@ export function RsaOperationStudio({ mode }: Props) {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
-      <section className="rounded-[2rem] border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
+      <section className="rounded-4xl border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
         <div className="border-b border-emerald-100 pb-4">
           <p className="text-xs font-semibold uppercase text-emerald-600">
             {t("aiDeveloper.rsaSettingsLabel")}
@@ -555,7 +553,7 @@ export function RsaOperationStudio({ mode }: Props) {
                   disabled={!selectedPresetId}
                   title={t("aiDeveloper.rsaDecryptDeleteLabel")}
                   aria-label={t("aiDeveloper.rsaDecryptDeleteLabel")}
-                  className="inline-flex h-[2.25rem] w-[2.25rem] shrink-0 items-center justify-center rounded-[1.2rem] border border-rose-100 bg-rose-50 text-lg font-semibold text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[1.2rem] border border-rose-100 bg-rose-50 text-lg font-semibold text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   X
                 </button>
@@ -820,10 +818,10 @@ export function RsaOperationStudio({ mode }: Props) {
       {isDecryptMode && isSaveModalOpen && typeof document !== "undefined"
         ? createPortal(
             <div
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/60 px-4 py-6"
+              className="fixed inset-0 z-60 flex items-center justify-center bg-zinc-950/60 px-4 py-6"
               onClick={handleCloseSaveModal}
             >
-              <div
+              <div 
                 className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
                 onClick={(event) => event.stopPropagation()}
               >
@@ -1085,8 +1083,8 @@ type PanelProps = {
 
 function Panel({ title, value, placeholder, onChange }: PanelProps) {
   return (
-    <section className="rounded-[2rem] border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
-      <div className="border-b border-emerald-100 pb-4">
+    <section className="rounded-4xl border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
+      <div className="border-b border-emerald-100 pb-4"> 
         <h3 className="text-2xl font-semibold text-zinc-950">{title}</h3>
       </div>
 
@@ -1095,8 +1093,8 @@ function Panel({ title, value, placeholder, onChange }: PanelProps) {
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         spellCheck={false}
-        className="scrollbar-hidden mt-5 h-[18rem] w-full resize-none overflow-auto rounded-[1.6rem] border border-emerald-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-emerald-300"
-      />
+        className="scrollbar-hidden mt-5 h-72 w-full resize-none overflow-auto rounded-[1.6rem] border border-emerald-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100 outline-none transition-colors placeholder:text-zinc-500 focus:border-emerald-300"
+      /> 
     </section>
   );
 }
@@ -1114,10 +1112,15 @@ function isSavedPreset(value: unknown): value is SavedRsaDecryptPreset {
     typeof candidate.input === "string" &&
     typeof candidate.key === "string" &&
     typeof candidate.passphrase === "string" &&
+    typeof candidate.savedAt === "string" &&
+    // Ensure these are strings before checking against enum lists
     typeof candidate.inputEncoding === "string" &&
     typeof candidate.outputEncoding === "string" &&
     typeof candidate.encryptionAlgorithm === "string" &&
-    typeof candidate.savedAt === "string"
+    // Validate enum values against predefined lists
+    DATA_ENCODINGS.includes(candidate.inputEncoding as DataEncoding) &&
+    DATA_ENCODINGS.includes(candidate.outputEncoding as DataEncoding) &&
+    ENCRYPTION_ALGORITHMS.includes(candidate.encryptionAlgorithm as EncryptionAlgorithm)
   );
 }
 
@@ -1168,10 +1171,10 @@ function OutputPanel({
   onCopy,
 }: OutputPanelProps) {
   const isVerifyMode = mode === "rsa-verify";
-  const canCopy = !isVerifyMode && Boolean(output);
+  const canCopy = !isVerifyMode && Boolean(output); 
 
   return (
-    <section className="rounded-[2rem] border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
+    <section className="rounded-4xl border border-emerald-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(34,197,94,0.08)] sm:p-6">
       <div className="flex items-start justify-between gap-4 border-b border-emerald-100 pb-4">
         <h3 className="text-2xl font-semibold text-zinc-950">{title}</h3>
         {canCopy ? (
@@ -1193,7 +1196,7 @@ function OutputPanel({
         ) : null}
       </div>
 
-      <div className="scrollbar-hidden mt-5 h-[18rem] overflow-auto rounded-[1.6rem] border border-emerald-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100">
+      <div className="scrollbar-hidden mt-5 h-72 overflow-auto rounded-[1.6rem] border border-emerald-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100"> 
         {isPending ? (
           <p className="text-zinc-400">{pendingLabel}</p>
         ) : error ? (

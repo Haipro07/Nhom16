@@ -2,9 +2,6 @@ import type { GetStaticProps } from "next";
 import { useTranslation } from "next-i18next/pages";
 
 import { AiSpeechComposerCard } from "@/components/ai-speech/ai-speech-composer";
-import { AiSpeechOverview } from "@/components/ai-speech/ai-speech-overview";
-import { AiSpeechOutput } from "@/components/ai-speech/ai-speech-output";
-import { AiSpeechQuickFill } from "@/components/ai-speech/ai-speech-quick-fill";
 import SiteSeo from "@/components/seo/site-seo";
 import { useAiSpeech } from "@/hooks/use-ai-speech";
 import { getStaticTranslationProps } from "@/lib/get-static-translation-props";
@@ -49,7 +46,7 @@ export default function AiSpeechPage() {
       />
       <div className="absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.2),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.24),_transparent_34%)]" />
 
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-6 pt-8 sm:px-5 sm:pb-10 sm:pt-14">
+      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 pt-8 sm:px-5 sm:pb-20 sm:pt-14">
         <div className="space-y-8">
           <AiSpeechComposerCard
             audioPlayerRef={speech.audioPlayerRef}
@@ -96,46 +93,6 @@ export default function AiSpeechPage() {
             voiceLabel={speech.panel.voiceLabel}
             voiceOptions={speech.voiceOptions}
             hasCustomApiKey={speech.hasCustomApiKey}
-          />
-
-          <AiSpeechOverview
-            description={speech.t("aiSpeech.description")}
-            inputDescription={speech.t("aiSpeech.inputDescription")}
-            inputTitle={speech.t("aiSpeech.inputTitle")}
-            optionsDescription={speech.t("aiSpeech.optionsDescription")}
-            optionsTitle={speech.t("aiSpeech.optionsTitle")}
-            resultDescription={speech.t("aiSpeech.resultDescription")}
-            resultTitle={speech.t("aiSpeech.resultTitle")}
-            title={speech.t("aiSpeech.title")}
-            toolBadge={speech.t("aiSpeech.toolBadge")}
-          />
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 sm:px-5 sm:pb-20">
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <AiSpeechQuickFill
-            onSelectPrompt={speech.setText}
-            prompts={speech.prompt.prompts}
-            quickFillTitle={speech.prompt.quickFillTitle}
-          />
-
-          <AiSpeechOutput
-            currentStyleLabel={speech.currentStyleLabel}
-            currentVoiceHint={speech.currentVoiceHint}
-            currentVoiceLabel={speech.currentVoiceLabel}
-            outputHelper={speech.output.outputHelper}
-            outputSubtitle={speech.output.outputSubtitle}
-            outputTitle={speech.output.outputTitle}
-            previewSummary={speech.previewSummary}
-            previewSummaryLabel={speech.output.previewSummaryLabel}
-            selectedStyleLabel={speech.output.selectedStyleLabel}
-            selectedVoiceLabel={speech.output.selectedVoiceLabel}
-            sourceAi={speech.output.sourceAi}
-            sourceBrowser={speech.output.sourceBrowser}
-            sourceLabel={speech.output.sourceLabel}
-            sourcePending={speech.output.sourcePending}
-            speechSource={speech.speechSource}
           />
         </div>
       </section>
