@@ -74,10 +74,10 @@ export default function RsaToolsPage() {
         ]}
       />
 
-      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(139,92,246,0.18),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.18),_transparent_36%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-112 bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.18),transparent_42%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.18),transparent_36%)]" />
 
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10">
-        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
+      <section className="mx-auto w-full max-w-352 px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10">
+        <div className="rounded-4xl border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
           <div className="max-w-3xl">
             <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-700">
               {t("aiDeveloper.rsaToolsLabel")}
@@ -88,7 +88,7 @@ export default function RsaToolsPage() {
             <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
               {t("aiDeveloper.rsaPageDescription")}
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
+            <div className="mt-6 rounded-3xl border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
               <span className="font-semibold">
                 {t("aiDeveloper.rsaToolsLabel")}:
               </span>{" "}
@@ -115,9 +115,9 @@ export default function RsaToolsPage() {
 
       <section
         ref={toolsSectionRef}
-        className="mx-auto w-full max-w-[88rem] px-3 pb-5 sm:px-5 sm:pb-7"
+        className="mx-auto w-full max-w-352 px-3 pb-5 sm:px-5 sm:pb-7"
       >
-        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
+        <div className="rounded-4xl border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
             <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-700">
               {t("aiDeveloper.rsaToolsLabel")}

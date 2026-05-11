@@ -5,7 +5,6 @@ import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 
 import { useSiteApiKey } from "@/components/site-api-key/site-api-key-provider";
-import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 
 export default function SiteHeader() {
   const router = useRouter();
@@ -29,10 +28,6 @@ export default function SiteHeader() {
   const aiToolItems = useMemo(
     () => [
       { href: "/ai-speech", label: t("header.nav.speech") },
-      {
-        href: "/ai-gen-prompt",
-        label: normalizePromptLabel(t("header.nav.prompt")),
-      },
     ],
     [t]
   );
@@ -151,11 +146,11 @@ export default function SiteHeader() {
     isApiKeyModalOpen && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/55 px-4 py-6"
+            className="fixed inset-0 z-60 flex items-center justify-center bg-zinc-950/55 px-4 py-6"
             onClick={handleApiKeyModalClose}
           >
             <div
-              className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
+              className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-4xl border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4">
@@ -238,11 +233,11 @@ export default function SiteHeader() {
     isApiKeyGuideModalOpen && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-zinc-950/65 px-4 py-6"
+            className="fixed inset-0 z-70 flex items-center justify-center bg-zinc-950/65 px-4 py-6"
             onClick={handleApiKeyGuideModalClose}
           >
             <div
-              className="w-full max-w-4xl overflow-hidden rounded-[2rem] border border-sky-100 bg-white shadow-[0_30px_120px_rgba(0,0,0,0.38)]"
+              className="w-full max-w-4xl overflow-hidden rounded-4xl border border-sky-100 bg-white shadow-[0_30px_120px_rgba(0,0,0,0.38)]"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4 border-b border-sky-100 px-6 py-5">
@@ -293,7 +288,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-sky-100/70 bg-white/80 backdrop-blur-2xl">
-      <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-2 px-2 py-2.5 sm:px-4 sm:py-3 lg:px-5">
+      <div className="mx-auto flex w-full max-w-352 items-center justify-between gap-2 px-2 py-2.5 sm:px-4 sm:py-3 lg:px-5">
         <Link
           href="/"
           className="inline-flex min-w-0 items-center gap-2 rounded-full border border-sky-100 bg-white px-2.5 py-1.5 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 sm:px-3"
@@ -306,7 +301,7 @@ export default function SiteHeader() {
               {t("header.brandTop")}
             </span>
             <span className="truncate text-sm font-semibold text-zinc-950 sm:text-base">
-              {normalizePromptLabel(t("header.brandBottom"))}
+              {t("header.brandBottom")}
             </span>
           </span>
         </Link>
@@ -314,7 +309,7 @@ export default function SiteHeader() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-sky-100 bg-white text-zinc-800 shadow-sm transition-colors hover:bg-sky-50 hover:text-sky-700 lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-100 bg-white text-zinc-800 shadow-sm transition-colors hover:bg-sky-50 hover:text-sky-700 lg:hidden"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"

@@ -63,14 +63,12 @@ export function getAiDeveloperOutputLabel(slug: AiDeveloperToolSlug) {
 
 export function getAiDeveloperDefaultInput(slug: AiDeveloperToolSlug) {
   if (slug === "yaml-to-json") {
-    return `project: ai-agent-app
+    return `project: ai-unest
 team:
   name: CIM
   active: true
 features:
   - speech
-  - prompt
-  - remove-bg
   - developer
 stats:
   dailyUsers: 1280
@@ -96,12 +94,12 @@ stats:
   }
 
   return `{
-  "project": "ai-agent-app",
+  "project": "ai-unest",
   "team": {
     "name": "CIM",
     "active": true
   },
-  "features": ["speech", "prompt", "remove-bg", "developer"],
+  "features": ["speech", "developer"],
   "stats": {
     "dailyUsers": 1280,
     "conversionRate": 0.14

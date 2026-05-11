@@ -56,7 +56,7 @@ export const config = {
     },
     responseLimit: "8mb",
   },
-  maxDuration: 15,
+  maxDuration: 30, // Tăng thời gian chờ lên 30 giây
 };
 
 export default async function handler(

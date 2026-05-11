@@ -41,7 +41,7 @@ export function AiSpeechOutput({
         : sourcePending;
 
   return (
-    <div className="rounded-[2rem] border border-sky-100 bg-white p-6 text-zinc-900 shadow-[0_24px_80px_rgba(14,165,233,0.10)]">
+    <div className="rounded-4xl border border-sky-100 bg-white p-6 text-zinc-900 shadow-[0_24px_80px_rgba(14,165,233,0.10)]">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-5">
         <div>
           <p className="text-sm font-semibold uppercase text-sky-500">
@@ -55,14 +55,14 @@ export function AiSpeechOutput({
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-[1.5rem] border border-sky-100 bg-sky-50/40 p-4">
+        <div className="rounded-3xl border border-sky-100 bg-sky-50/40 p-4">
           <p className="text-xs uppercase text-sky-500">{selectedStyleLabel}</p>
           <p className="mt-3 text-sm leading-7 text-zinc-700">
             {currentStyleLabel}
           </p>
         </div>
 
-        <div className="rounded-[1.5rem] border border-sky-100 bg-sky-50/40 p-4">
+        <div className="rounded-3xl border border-sky-100 bg-sky-50/40 p-4">
           <p className="text-xs uppercase text-sky-500">{selectedVoiceLabel}</p>
           <p className="mt-3 text-sm leading-7 text-zinc-700">
             {currentVoiceLabel}
@@ -71,18 +71,17 @@ export function AiSpeechOutput({
         </div>
       </div>
 
-      <div className="mt-4 rounded-[1.5rem] border border-sky-100 bg-sky-50/40 p-4">
+      <div className="mt-4 rounded-3xl border border-sky-100 bg-sky-50/40 p-4">
         <p className="text-xs uppercase text-sky-500">{sourceLabel}</p>
         <p className="mt-3 text-sm leading-7 text-zinc-700">{sourceValue}</p>
-        <p className="mt-1 text-xs text-zinc-500">{sourceValue}</p>
       </div>
 
-      <div className="mt-4 rounded-[1.5rem] border border-sky-100 bg-sky-50/40 p-5">
+      <div className="mt-4 rounded-3xl border border-sky-100 bg-sky-50/40 p-5">
         <p className="text-xs uppercase text-sky-500">{previewSummaryLabel}</p>
         <p className="mt-3 text-sm leading-8 text-zinc-700">{previewSummary}</p>
       </div>
 
-      <div className="mt-4 rounded-[1.5rem] border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-5">
+      <div className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-5">
         <p className="text-sm leading-8 text-zinc-700">{outputHelper}</p>
       </div>
     </div>

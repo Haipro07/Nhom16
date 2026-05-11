@@ -44,9 +44,9 @@ export default function AiSpeechPage() {
           inLanguage: locale === "vi" ? "vi-VN" : "en",
         }}
       />
-      <div className="absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.2),_transparent_40%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.24),_transparent_34%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-104 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_40%),radial-gradient(circle_at_top_right,rgba(14,165,233,0.24),transparent_34%)]" />
 
-      <section className="mx-auto w-full max-w-[88rem] px-3 pb-12 pt-8 sm:px-5 sm:pb-20 sm:pt-14">
+      <section className="mx-auto w-full max-w-352 px-3 pb-12 pt-8 sm:px-5 sm:pb-20 sm:pt-14">
         <div className="space-y-8">
           <AiSpeechComposerCard
             audioPlayerRef={speech.audioPlayerRef}
@@ -62,7 +62,6 @@ export default function AiSpeechPage() {
             browserPlaybackDescription={speech.browserPlaybackDescription}
             browserPlaybackTitle={speech.browserPlaybackTitle}
             browserVoiceLabel={speech.browserVoiceLabel || speech.currentVoiceLabel}
-            cooldownSeconds={speech.cooldownSeconds}
             errorMessage={speech.errorMessage}
             generateLabel={speech.generateLabel}
             handleAudioEnded={speech.handleAudioEnded}
@@ -76,7 +75,6 @@ export default function AiSpeechPage() {
             panelBadge={speech.panel.panelBadge}
             panelStatus={speech.panel.panelStatus}
             panelTitle={speech.panel.panelTitle}
-            retryCountdownLabel={speech.panel.retryCountdownLabel}
             selectedStyle={speech.selectedStyle}
             selectedVoice={speech.selectedVoice}
             setSelectedStyle={speech.setSelectedStyle}

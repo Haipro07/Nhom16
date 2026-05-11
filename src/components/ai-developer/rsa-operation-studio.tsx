@@ -822,7 +822,7 @@ export function RsaOperationStudio({ mode }: Props) {
               onClick={handleCloseSaveModal}
             >
               <div 
-                className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-[2rem] border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
+                className="max-h-[calc(100vh-3rem)] w-full max-w-xl overflow-y-auto rounded-4xl border border-sky-100 bg-white p-6 shadow-[0_30px_120px_rgba(0,0,0,0.35)]"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-4">

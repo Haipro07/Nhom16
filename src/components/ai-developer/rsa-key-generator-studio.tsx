@@ -248,7 +248,7 @@ export function RsaKeyGeneratorStudio() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
-      <section className="rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
+      <section className="rounded-4xl border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
         <div className="border-b border-sky-100 pb-4">
           <p className="text-xs font-semibold uppercase text-sky-500">
             {t("aiDeveloper.rsaSettingsLabel")}
@@ -445,7 +445,7 @@ function KeyPanel({
   onDownload,
 }: KeyPanelProps) {
   return (
-    <div className="rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
+    <div className="rounded-4xl border border-sky-100 bg-white/90 p-5 shadow-[0_24px_80px_rgba(14,165,233,0.08)] sm:p-6">
       <div className="flex items-start justify-between gap-4 border-b border-sky-100 pb-4">
         <div>
           <p className="text-xs font-semibold uppercase text-sky-500">
@@ -484,7 +484,7 @@ function KeyPanel({
         </div>
       </div>
 
-      <div className="scrollbar-hidden mt-5 h-[27rem] overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100">
+      <div className="scrollbar-hidden mt-5 h-108 overflow-auto rounded-[1.6rem] border border-sky-100 bg-zinc-950 p-4 font-mono text-sm leading-7 text-emerald-100">
         {isPending ? (
           <p className="text-zinc-400">{pendingLabel}</p>
         ) : value ? (

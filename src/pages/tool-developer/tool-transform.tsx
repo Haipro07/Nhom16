@@ -77,13 +77,13 @@ export default function ToolTransformPage() {
         ]}
       />
 
-      <div className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_top_left,_rgba(139,92,246,0.16),_transparent_42%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.22),_transparent_36%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-112 bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,0.16),transparent_42%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.22),transparent_36%)]" />
 
       <section
         ref={studioSectionRef}
-        className="mx-auto w-full max-w-[88rem] px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10"
+        className="mx-auto w-full max-w-352 px-3 pb-5 pt-6 sm:px-5 sm:pb-7 sm:pt-10"
       >
-        <div className="mb-5 rounded-[2rem] border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
+        <div className="mb-5 rounded-4xl border border-violet-100 bg-white/88 p-6 shadow-[0_28px_90px_rgba(139,92,246,0.12)] backdrop-blur sm:p-8">
           <div className="max-w-3xl">
             <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-600">
               {t("aiDeveloper.toolsLabel")}
@@ -94,7 +94,7 @@ export default function ToolTransformPage() {
             <p className="mt-5 text-base leading-8 text-zinc-600 sm:text-lg">
               {t("aiDeveloper.transformPageDescription")}
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
+            <div className="mt-6 rounded-3xl border border-violet-200 bg-violet-50 px-5 py-4 text-sm leading-7 text-violet-950">
               <span className="font-semibold">
                 {t("aiDeveloper.transformNoticeTitle")}
               </span>{" "}
@@ -118,7 +118,7 @@ export default function ToolTransformPage() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
+        <div className="rounded-4xl border border-violet-100 bg-white/88 p-4 shadow-[0_24px_80px_rgba(139,92,246,0.10)] backdrop-blur sm:p-5">
           <div className="mb-4">
             <p className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-4 py-2 text-xs font-semibold uppercase text-violet-600">
               {t("aiDeveloper.toolsLabel")}

@@ -50,7 +50,6 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/",
   "/ai-tools",
   "/ai-speech",
-  "/ai-gen-prompt",
   "/tool-developer",
   "/tool-developer/tool-transform",
   "/tool-developer/rsa-tools",
@@ -64,5 +63,4 @@ export const INDEXABLE_ROUTE_PATHS = [
   "/tool-developer/rsa-sign",
   "/tool-developer/rsa-verify",
   "/tool-developer/rsa-encrypt",
-  "/tool-developer/rsa-decrypt",
 ] as const;

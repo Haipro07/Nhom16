@@ -61,8 +61,8 @@ export default function Home() {
           href: "/ai-speech",
           badge: "AI",
           title: "AI Tools",
-          description: "AI Speech và AI Gen Prompt trong một trang thu gọn.",
-          bullets: ["Speech", "Prompt"],
+          description: "AI Speech trong một trang thu gọn.",
+          bullets: ["Speech"],
           accent:
             "border-sky-100 bg-gradient-to-br from-sky-500/20 via-cyan-300/10 to-white shadow-[0_18px_60px_rgba(14,165,233,0.10)] hover:border-sky-200",
           tone: "text-sky-700",
@@ -86,8 +86,8 @@ export default function Home() {
           href: "/ai-speech",
           badge: "AI",
           title: "AI Tools",
-          description: "AI Speech and AI Gen Prompt in one compact page.",
-          bullets: ["Speech", "Prompt"],
+          description: "AI Speech in one compact page.",
+          bullets: ["Speech"],
           accent:
             "border-sky-100 bg-gradient-to-br from-sky-500/20 via-cyan-300/10 to-white shadow-[0_18px_60px_rgba(14,165,233,0.10)] hover:border-sky-200",
           tone: "text-sky-700",
@@ -98,7 +98,6 @@ export default function Home() {
   const toolSchemaItems = [
     { name: "Developer Tools", path: "/tool-developer" },
     { name: "AI Speech", path: "/ai-speech" },
-    { name: "AI Gen Prompt", path: "/ai-gen-prompt" },
   ];
 
   return (
@@ -114,9 +113,6 @@ export default function Home() {
           "AI speech",
           "text to speech",
           "text to speech online",
-          "AI gen prompt",
-          "AI prompt builder",
-          "prompt generator online",
           "JSON formatter online",
           "JSON formatter",
           "JSON to YAML online",
@@ -126,13 +122,11 @@ export default function Home() {
           "RSA sign online",
           "RSA verify online",
           "RSA encrypt online",
-          "RSA decrypt online",
           "TypeScript generator online",
           "TypeScript default value generator",
           "công cụ AI miễn phí",
           "công cụ developer online",
-          "chuyển văn bản thành giọng nói",
-          "tạo prompt AI"
+          "chuyển văn bản thành giọng nói"
         ]}
         schema={[
           {

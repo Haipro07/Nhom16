@@ -1,13 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import {
   constants,
-  privateDecrypt,
   publicEncrypt,
   sign,
   verify,
 } from "node:crypto";
 
-type RsaOperation = "sign" | "verify" | "encrypt" | "decrypt";
+type RsaOperation = "sign" | "verify" | "encrypt";
 type DataEncoding = "utf8" | "hex" | "base64";
 type SignatureAlgorithm =
   | "md5"
@@ -149,19 +148,6 @@ export default function handler(
         ).toString(outputEncoding);
 
         return res.status(200).json({ output });
-      }
-      case "decrypt": {
-        const output = privateDecrypt(
-          {
-            ...getEncryptionOptions(key, encryptionAlgorithm),
-            passphrase: passphrase || undefined,
-          },
-          inputBuffer
-        );
-
-        return res.status(200).json({
-          output: encodeValue(output, outputEncoding),
-        });
       }
       default:
         return res.status(400).json({ error: "Unsupported operation." });

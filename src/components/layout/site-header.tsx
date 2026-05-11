@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next/pages";
 import { Fragment } from "react";
-import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
 import { getLocalizedPathname, normalizeLocale } from "@/lib/locale-routing";
 
 export default function SiteHeader() {
@@ -15,11 +14,6 @@ export default function SiteHeader() {
     { href: "/", label: t("header.nav.home"), isLink: true },
     { label: t("header.nav.aiTools"), isLink: false },
     { href: "/ai-speech", label: t("header.nav.speech"), isLink: true },
-    {
-      href: "/ai-gen-prompt",
-      label: normalizePromptLabel(t("header.nav.prompt")),
-      isLink: true,
-    },
     { href: "/tool-developer", label: t("header.nav.developer"), isLink: true },
   ];
 

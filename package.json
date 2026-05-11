@@ -4,8 +4,6 @@
     "private": true,
     "scripts": {
         "dev": "next dev",
-        "install:py": "pip install -r services/tts_service/requirements.txt",
-        "start:py": "python services/tts_service/app.py",
         "build": "next build",
         "start": "next start",
         "lint": "eslint"

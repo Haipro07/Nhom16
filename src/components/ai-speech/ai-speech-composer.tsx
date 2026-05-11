@@ -22,7 +22,6 @@ type AiSpeechComposerProps = {
   browserPlaybackDescription: string;
   browserPlaybackTitle: string;
   browserVoiceLabel: string;
-  cooldownSeconds: number;
   errorMessage: string;
   handleAudioReady: () => void;
   handleAudioEnded: () => void;
@@ -33,9 +32,8 @@ type AiSpeechComposerProps = {
   loadingLabel: string;
   noticeMessage: string;
   panelBadge: string;
-  panelStatus: string;
   panelTitle: string;
-  retryCountdownLabel: string;
+  panelStatus: string;
   selectedStyle: StyleOptionId;
   selectedVoice: string;
   setSelectedStyle: (value: StyleOptionId) => void;
@@ -67,7 +65,6 @@ export function AiSpeechComposerCard({
   browserPlaybackDescription,
   browserPlaybackTitle,
   browserVoiceLabel,
-  cooldownSeconds,
   errorMessage,
   handleAudioReady,
   handleAudioEnded,
@@ -78,9 +75,8 @@ export function AiSpeechComposerCard({
   loadingLabel,
   noticeMessage,
   panelBadge,
-  panelStatus,
   panelTitle,
-  retryCountdownLabel,
+  panelStatus,
   selectedStyle,
   selectedVoice,
   setSelectedStyle,
@@ -102,14 +98,14 @@ export function AiSpeechComposerCard({
   const { handleApiKeyModalOpen } = useSiteApiKey();
 
   return (
-    <div className="rounded-[2rem] border border-sky-100 bg-white p-5 shadow-[0_24px_80px_rgba(14,165,233,0.12)] backdrop-blur sm:p-7">
+    <div className="rounded-4xl border border-sky-100 bg-white p-5 shadow-[0_24px_80px_rgba(14,165,233,0.12)] backdrop-blur sm:p-7">
       <div className="rounded-[1.75rem] border border-sky-100 bg-white p-5 text-zinc-950 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-sky-100 pb-5">
           <div>
             <p className="text-xs uppercase text-sky-500">{panelBadge}</p>
             <h2 className="mt-2 text-2xl font-semibold">{panelTitle}</h2>
           </div>
-          <div className="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
+          <div className="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700"> 
             {panelStatus}
           </div>
         </div>
@@ -210,7 +206,7 @@ export function AiSpeechComposerCard({
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={status === "loading" || cooldownSeconds > 0}
+              disabled={status === "loading"}
               className="inline-flex cursor-pointer items-center justify-center rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {status === "loading" ? (
@@ -218,8 +214,6 @@ export function AiSpeechComposerCard({
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                   {loadingLabel}
                 </span>
-              ) : cooldownSeconds > 0 ? (
-                retryCountdownLabel
               ) : (
                 generateLabel
               )}
@@ -235,7 +229,7 @@ export function AiSpeechComposerCard({
           </div>
 
           {speechSource === "browser" ? (
-            <div className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-4 text-amber-900">
+            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
               <p className="text-sm font-semibold">{browserPlaybackTitle}</p>
               <p className="mt-1 text-sm leading-7">{browserVoiceLabel}</p>
               <div className="mt-3 rounded-xl border border-amber-300 bg-white/70 px-4 py-3">
@@ -253,7 +247,7 @@ export function AiSpeechComposerCard({
           ) : null}
 
           {audioUrl ? (
-            <div className="rounded-[1.5rem] border border-sky-100 bg-sky-50/40 p-4">
+            <div className="rounded-3xl border border-sky-100 bg-sky-50/40 p-4">
               <audio
                 ref={audioPlayerRef}
                 controls

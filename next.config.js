@@ -6,7 +6,6 @@ const nextConfig = {
     defaultLocale: "en",
   },
   turbopack: {
-    // Đặt thư mục gốc của dự án Next.js của bạn
     root: __dirname,
   },
 };

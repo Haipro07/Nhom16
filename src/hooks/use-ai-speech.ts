@@ -53,12 +53,6 @@ const VOICE_OPTIONS = [
 
 const API_KEY_STORAGE_KEY = "ai_speech_api_key";
 
-type SpeechErrorDetails = {
-  cooldownSeconds?: number;
-  message: string;
-  shouldFallbackToBrowser?: boolean;
-};
-
 export function isStyleOptionId(value: string): value is StyleOptionId {
   return STYLE_OPTIONS.some((style) => style.id === value);
 }
@@ -75,30 +69,34 @@ function getVoiceKey(id: string, suffix: "Label" | "Hint") {
   return `aiSpeech.voice${capitalized}${suffix}` as const;
 }
 
+// Refined error details type
+type SpeechErrorDetails = {
+  displayMessage: string; // The message to show to the user
+  shouldFallbackToBrowser: boolean;
+};
+
 function parseSpeechError(
-  message: string,
+  rawMessage: string, // The raw error message from the fetch or API
   t: (key: string, options?: Record<string, unknown>) => string
 ): SpeechErrorDetails {
-  const retryMatch = message.match(/Please retry in ([\d.]+)s/i);
-  const quotaExceeded =
-    /quota exceeded|rate limit|exceeded your current quota/i.test(message);
-
-  if (quotaExceeded) {
-    const retrySeconds = retryMatch
-      ? Math.max(1, Math.ceil(Number.parseFloat(retryMatch[1])))
-      : undefined;
-
-    return {
-      cooldownSeconds: retrySeconds,
-      message:
-        typeof retrySeconds === "number"
-          ? t("aiSpeech.quotaRetryError", { seconds: retrySeconds })
-          : t("aiSpeech.quotaError"),
-      shouldFallbackToBrowser: true,
-    };
+  // 1. API Key missing/invalid (from our backend validation or Google API)
+  if (rawMessage.includes("Gemini API key is required for AI Speech.") || /api key is required|invalid api key/i.test(rawMessage)) {
+    return { displayMessage: t("aiSpeech.apiKeyRequiredError"), shouldFallbackToBrowser: false };
   }
 
-  return { message };
+  // 2. Quota Exceeded (from Google API)
+  if (/quota exceeded|rate limit|exceeded your current quota|free tier/i.test(rawMessage)) {
+    // Display the full Google message as it contains useful links, and fallback
+    return { displayMessage: rawMessage, shouldFallbackToBrowser: true };
+  }
+
+  // 3. Browser unsupported (if playBrowserSpeech throws this)
+  if (rawMessage.includes(t("aiSpeech.browserUnsupportedError"))) {
+    return { displayMessage: t("aiSpeech.browserUnsupportedError"), shouldFallbackToBrowser: false };
+  }
+
+  // 4. Generic network/server error or other unhandled API errors. Attempt fallback.
+  return { displayMessage: t("aiSpeech.failedError"), shouldFallbackToBrowser: true };
 }
 
 async function fetchAudio(
@@ -183,7 +181,6 @@ export function useAiSpeech() {
   const [status, setStatus] = useState<SpeechStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [noticeMessage, setNoticeMessage] = useState("");
-  const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [speechSource, setSpeechSource] = useState<SpeechSource>(null);
   const [browserVoiceLabel, setBrowserVoiceLabel] = useState("");
@@ -297,18 +294,6 @@ export function useAiSpeech() {
   }, []);
 
   useEffect(() => {
-    if (cooldownSeconds <= 0) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setCooldownSeconds((current) => Math.max(0, current - 1));
-    }, 1000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [cooldownSeconds]);
-
-  useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
     }
@@ -413,14 +398,6 @@ export function useAiSpeech() {
       return;
     }
 
-    if (cooldownSeconds > 0) {
-      setStatus("error");
-      setErrorMessage(
-        t("aiSpeech.cooldownError", { seconds: cooldownSeconds })
-      );
-      return;
-    }
-
     if (!hasCustomApiKey) {
       setStatus("error");
       setErrorMessage(t("aiSpeech.apiKeyRequiredError"));
@@ -464,35 +441,32 @@ export function useAiSpeech() {
     } catch (error) {
       const rawMessage =
         error instanceof Error ? error.message : t("aiSpeech.failedError");
-      const parsedError = parseSpeechError(rawMessage, t);
+      const { displayMessage, shouldFallbackToBrowser } = parseSpeechError(rawMessage, t);
 
-      if (parsedError.shouldFallbackToBrowser) {
+      clearAudioUrl(); // Always clear previous audio
+      shouldAutoplayRef.current = false;
+      setSpeechSource(null);
+      setStatus("error"); // Always set status to error initially
+
+      if (shouldFallbackToBrowser) {
         try {
-          clearAudioUrl();
           playBrowserSpeech(trimmedText);
-          shouldAutoplayRef.current = false;
           setSpeechSource("browser");
-          setCooldownSeconds(parsedError.cooldownSeconds ?? 0);
           setNoticeMessage(t("aiSpeech.browserFallbackNotice"));
           setErrorMessage("");
           setStatus("ready");
-          return;
         } catch (browserError) {
           const browserMessage =
             browserError instanceof Error
               ? browserError.message
               : t("aiSpeech.browserUnsupportedError");
-
-          setErrorMessage(`${t("aiSpeech.failedError")} ${browserMessage}`);
+          setErrorMessage(`${displayMessage} (${browserMessage})`);
         }
       }
-
-      clearAudioUrl();
-      shouldAutoplayRef.current = false;
-      setSpeechSource(null);
-      setStatus("error");
-      setCooldownSeconds(parsedError.cooldownSeconds ?? 0);
-      setErrorMessage(`${t("aiSpeech.failedError")} ${parsedError.message}`);
+      // If no fallback, or fallback failed, set the error message
+      if (errorMessage === "") { // Only set if not already set by fallback failure
+          setErrorMessage(displayMessage);
+      }
     }
   };
 
@@ -551,11 +525,6 @@ export function useAiSpeech() {
     setStatus("idle");
   };
 
-  const retryCountdownLabel =
-    cooldownSeconds > 0
-      ? t("aiSpeech.retryCountdown", { seconds: cooldownSeconds })
-      : "";
-
   return {
     audioPlayerRef,
     audioUrl,
@@ -567,7 +536,6 @@ export function useAiSpeech() {
     browserPlaybackDescription: t("aiSpeech.browserPlaybackDescription"),
     browserPlaybackTitle: t("aiSpeech.browserPlaybackTitle"),
     browserVoiceLabel,
-    cooldownSeconds,
     handleApiKeyModalClose: handleCloseApiKeyModal,
     handleApiKeyModalOpen: handleOpenApiKeyModal,
     handleApiKeySave: handleSaveApiKey,
@@ -625,7 +593,6 @@ export function useAiSpeech() {
       voiceLabel: t("aiSpeech.voiceLabel"),
       styleLabel: t("aiSpeech.styleLabel"),
       stopLabel: t("aiSpeech.stop"),
-      retryCountdownLabel,
     },
     previewSummary,
     prompt: {

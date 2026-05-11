@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { useTranslation } from "next-i18next/pages";
 
-import { normalizePromptLabel } from "@/lib/normalize-prompt-label";
-
 export default function SiteFooter() {
   const { t } = useTranslation("common");
 
   const quickLinks = [
     { href: "/", label: t("footer.home") },
     { href: "/ai-speech", label: t("footer.speech") },
-    { href: "/ai-gen-prompt", label: normalizePromptLabel(t("footer.prompt")) },
     { href: "/tool-developer", label: t("footer.developer") },
   ];
 
@@ -54,7 +51,6 @@ export default function SiteFooter() {
               </p>
               <ul className="mt-4 space-y-3 text-sm text-gray-50">
                 <li>AI Speech</li>
-                <li>AI Gen Prompt</li>
                 <li>{t("footer.developer")}</li>
                 <li>{t("footer.home")}</li>
               </ul>
@@ -65,7 +61,7 @@ export default function SiteFooter() {
             <p>{t("footer.copyright")}</p>
             <div className="flex flex-col gap-1 text-zinc-400 sm:items-end">
               <p>{t("footer.builtBy")}</p>
-              <p>Copyright {new Date().getFullYear()} AI Agent</p>
+              <p>D21-{new Date().getFullYear()} AI Unest</p>
             </div>
           </div>
         </div>

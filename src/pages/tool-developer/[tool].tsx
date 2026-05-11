@@ -151,8 +151,7 @@ export default function ToolDeveloperToolPage({
         ) : // All other RSA tools use RsaOperationStudio
         (tool === "rsa-sign" ||
           tool === "rsa-verify" ||
-          tool === "rsa-encrypt" ||
-          tool === "rsa-decrypt") ? (
+          tool === "rsa-encrypt") ? (
           <RsaOperationStudio mode={tool} />
         ) : (
           <AiDeveloperStudio key={tool} slug={tool} />
@@ -189,10 +188,10 @@ function getRsaFeatureList(
         t("aiDeveloper.rsaFeaturePublicKey"),
         t("aiDeveloper.rsaFeatureSignatureEncoding"),
       ];
-    case "rsa-decrypt":
+    case "rsa-encrypt":
       return [
-        t("aiDeveloper.rsaFeaturePrivateKey"),
-        t("aiDeveloper.rsaFeatureCiphertextEncoding"),
+        t("aiDeveloper.rsaFeaturePublicKey"),
+        t("aiDeveloper.rsaFeaturePadding"),
       ];
     default:
       return [];
@@ -230,8 +229,8 @@ function getToolTitle(slug: string, t: (key: string) => string) { // Temporarily
       return t("aiDeveloper.optionRsaSignTitle");
     case "rsa-verify":
       return t("aiDeveloper.optionRsaVerifyTitle");
-    case "rsa-decrypt":
-      return t("aiDeveloper.optionRsaDecryptTitle");
+    case "rsa-encrypt":
+      return t("aiDeveloper.optionRsaEncryptTitle");
     case "ts-to-default-value":
       return t("aiDeveloper.optionTsToDefaultValueTitle");
     case "json-to-string":
@@ -260,8 +259,8 @@ function getToolDescription( // Temporarily changed from AiDeveloperToolSlug to 
       return t("aiDeveloper.optionRsaSignDescription");
     case "rsa-verify":
       return t("aiDeveloper.optionRsaVerifyDescription");
-    case "rsa-decrypt":
-      return t("aiDeveloper.optionRsaDecryptDescription");
+    case "rsa-encrypt":
+      return t("aiDeveloper.optionRsaEncryptDescription");
     case "ts-to-default-value":
       return t("aiDeveloper.optionTsToDefaultValueDescription");
     case "json-to-string":
@@ -322,14 +321,6 @@ function getToolKeywords(slug: string) { // Temporarily changed from AiDeveloper
         "rsa encryption tool",
         "encrypt message with rsa",
         "ma hoa rsa",
-      ];
-    case "rsa-decrypt":
-      return [
-        "rsa decrypt",
-        "rsa decrypt online",
-        "rsa decryption tool",
-        "decrypt message with rsa",
-        "giai ma rsa",
       ];
     case "ts-to-default-value":
       return [
